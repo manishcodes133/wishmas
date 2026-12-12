@@ -1,6 +1,6 @@
 # Wishmas — Architecture
 
-Status: Phase 01 (foundation). Last updated 2026-12-12.
+Status: Phase 02 (design system). Last updated 2026-12-12.
 
 ## 1. Overview
 
@@ -154,11 +154,14 @@ so an SMTP outage does not make the whole service report DOWN.
 
 ```
 frontend/src/
-  app/         App root, providers, QueryClient factory
-  components/  Reusable, feature-agnostic UI (ui/ = primitives, feedback/ = loading/error/boundary)
+  app/         App root, providers (MotionConfig, QueryClient, Toasts), QueryClient factory
+  components/  Reusable, feature-agnostic UI — see docs/DESIGN_SYSTEM.md
+               ui/ forms/ overlay/ navigation/ feedback/ layout/ motion/ festive/ brand/
   features/    One folder per business feature: api.ts, hooks.ts, components/, pages
+               (landing, participant, organizer, admin, shell, system, design-system)
   hooks/       Generic hooks (useDocumentTitle)
-  layouts/     Page shells (RootLayout; authenticated/admin layouts later)
+  layouts/     PublicLayout, AppShell + Participant/Organizer/Admin/EventManagement layouts,
+               navigation.ts (single source for every menu)
   lib/         Framework glue: env validation, form helpers, cn()
   routes/      Route table, 404 and route error pages
   services/    apiClient (Axios instance + error normalization)
@@ -174,6 +177,7 @@ Rules:
   `requestId`). Query retries skip 4xx.
 - Forms use `useZodForm(schema)`; backend field errors are mapped with `applyServerFieldErrors`.
 - Server state lives in TanStack Query; there is no global client store yet.
+- Styling uses design tokens only (Tailwind defaults are reset); see docs/DESIGN_SYSTEM.md.
 - In development the Vite server proxies `/api`, `/actuator`, `/ws` to the backend (same origin, no
   CORS). In production `VITE_API_BASE_URL` points to the API origin, or a reverse proxy serves both.
 - Production bundles split vendor code into `vendor-react`, `vendor-data`, `vendor-motion` chunks;
@@ -191,10 +195,11 @@ All environment variables are listed in `.env.example` and `frontend/.env.exampl
 
 ## 8. Open questions / ambiguities
 
-1. **`docs/PRD.md` is missing.** The repository contains `docs/PROD.md`, which holds the global
-   development instructions, not the product requirements. Phase 01 was built from the product
-   context in the phase brief. *Proposal:* add the PRD as `docs/PRD.md` before Phase 02 so
-   module details (roles, event lifecycle, matching constraints, reveal rules) can be confirmed.
+1. **No product requirements document yet.** `docs/PROD.md` was renamed to `docs/PRD.md` before
+   Phase 02, but its content is still the global development instructions, not product
+   requirements. Phases 01–02 were built from the product context in the phase briefs.
+   *Proposal:* add the actual product requirements (roles, event lifecycle, matching constraints,
+   reveal rules, wall/games scope) to `docs/PRD.md`, or a separate file referenced from it.
 2. **Refresh-token transport** (HttpOnly cookie vs. body) is undecided; it affects CSRF settings.
    *Proposal:* HttpOnly, Secure, SameSite=Strict cookie scoped to `/api/v1/auth/refresh`, with
    CSRF protection on that endpoint. See SECURITY_REQUIREMENTS.md.

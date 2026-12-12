@@ -22,7 +22,10 @@ if (typeof HTMLDialogElement !== 'undefined' && !HTMLDialogElement.prototype.sho
 // IntersectionObserver (Framer Motion whileInView): report everything as visible.
 if (typeof window.IntersectionObserver === 'undefined') {
   class TestIntersectionObserver {
-    constructor(private readonly callback: IntersectionObserverCallback) {}
+    private readonly callback: IntersectionObserverCallback
+    constructor(callback: IntersectionObserverCallback) {
+      this.callback = callback
+    }
     observe(target: Element) {
       this.callback([{ isIntersecting: true, target, intersectionRatio: 1 } as IntersectionObserverEntry], this as unknown as IntersectionObserver)
     }

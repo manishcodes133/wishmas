@@ -198,7 +198,7 @@ export function AppShell({ areaLabel, homeTo, sections, bottomNav, sidebarTop, n
               onClick={() => setDrawerOpen(true)}
               aria-label="Open navigation"
               aria-expanded={drawerOpen}
-              className={cn(buttonStyles({ variant: 'ghost', size: 'icon' }), 'lg:hidden', bottomNav && 'hidden sm:inline-flex')}
+              className={cn(buttonStyles({ variant: 'ghost', size: 'icon' }), 'lg:hidden')}
             >
               <Menu className="size-5" aria-hidden="true" />
             </button>

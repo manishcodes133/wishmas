@@ -176,7 +176,6 @@ export function DesignSystemPage() {
 
       <div className="min-w-0">
         <PageHeader
-          eyebrow="Wishmas UI"
           title="Design system"
           description="Tokens, components and patterns used across Wishmas. Every example on this page is a live component."
         />

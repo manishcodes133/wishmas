@@ -7,7 +7,7 @@ import { ButtonLink } from '@/components/ui/Button'
 export function ParticipantHomePage() {
   return (
     <>
-      <PageHeader eyebrow="Season’s greetings" title="Your Wishmas" description="Your events, wishlist and Secret Santa in one place." />
+      <PageHeader title="Your Wishmas" description="Your events, wishlist and Secret Santa in one place." />
       <EmptyState
         icon={<CalendarDays aria-hidden="true" />}
         title="You haven’t joined an event yet"

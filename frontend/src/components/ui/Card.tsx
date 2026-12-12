@@ -4,17 +4,17 @@ import { cn } from '@/lib/cn'
 export type CardVariant = 'default' | 'muted' | 'outline' | 'festive' | 'inverse'
 
 const variants: Record<CardVariant, string> = {
-  default: 'border border-border bg-surface shadow-card',
+  default: 'border border-border bg-surface',
   muted: 'bg-surface-muted',
   outline: 'border border-border-strong bg-transparent',
   // Subtle gold edge for highlighted, celebratory content (assignment, reveal).
-  festive: 'border border-gold-300 bg-surface shadow-glow-gold',
+  festive: 'border border-gold-300 bg-surface',
   inverse: 'bg-surface-inverse text-ink-inverse',
 }
 
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   variant?: CardVariant
-  /** Hover lift for clickable cards. Put the link/button inside; the card is not focusable itself. */
+  /** Hover emphasis for cards that are actually clickable. Put the link/button inside. */
   interactive?: boolean
   padding?: 'none' | 'sm' | 'md' | 'lg'
 }
@@ -29,7 +29,7 @@ export function Card({ variant = 'default', interactive, padding = 'md', classNa
         variants[variant],
         paddings[padding],
         interactive &&
-          'transition-[transform,box-shadow,border-color] duration-200 ease-festive hover:-translate-y-0.5 hover:border-green-200 hover:shadow-raised focus-within:shadow-raised',
+          'transition-[box-shadow,border-color] duration-150 hover:border-green-300 hover:shadow-raised focus-within:border-green-300',
         className,
       )}
       {...props}

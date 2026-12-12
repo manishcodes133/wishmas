@@ -11,7 +11,7 @@ import { cn } from '@/lib/cn'
 const sectionLinks = [
   { label: 'How it works', href: '/#how-it-works' },
   { label: 'Features', href: '/#features' },
-  { label: 'Why Wishmas', href: '/#benefits' },
+  { label: 'Privacy', href: '/#privacy' },
 ]
 
 const CURRENT_YEAR = new Date().getFullYear()

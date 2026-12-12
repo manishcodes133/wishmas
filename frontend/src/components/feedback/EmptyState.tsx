@@ -24,7 +24,7 @@ export function EmptyState({ title, description, icon, action, secondaryAction, 
         className,
       )}
     >
-      <span className="mb-4 flex size-14 items-center justify-center rounded-full bg-secondary-soft text-primary ring-8 ring-primary-soft [&_svg]:size-6">
+      <span className="mb-4 flex size-12 items-center justify-center rounded-full bg-secondary-soft text-primary [&_svg]:size-5">
         {icon ?? <Inbox aria-hidden="true" />}
       </span>
       <h3 className="text-subheading text-ink">{title}</h3>

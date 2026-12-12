@@ -84,8 +84,8 @@ export const routes: RouteObject[] = [
             element: <EventManagementLayout />,
             children: eventManagementNav.map((item) =>
               item.to
-                ? { path: item.to, element: <ModulePlaceholderPage title={item.label} description={item.description} icon={item.icon} /> }
-                : { index: true, element: <ModulePlaceholderPage title={item.label} description={item.description} icon={item.icon} /> },
+                ? { path: item.to, element: <ModulePlaceholderPage nested title={item.label} description={item.description} icon={item.icon} /> }
+                : { index: true, element: <ModulePlaceholderPage nested title={item.label} description={item.description} icon={item.icon} /> },
             ),
           },
         ],

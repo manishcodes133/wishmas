@@ -1,25 +1,22 @@
 import {
   Bell,
   CalendarPlus,
-  EyeOff,
   Gamepad2,
+  Gift,
   Heart,
   ListChecks,
-  Lock,
   Mail,
   Megaphone,
   MessagesSquare,
   PartyPopper,
-  ShieldCheck,
   Shuffle,
-  Sparkles,
-  Users,
+  UserX,
   type LucideIcon,
 } from 'lucide-react'
 
 /**
- * Landing-page copy. Describes product capabilities only: no testimonials, customer names or
- * usage statistics (none exist yet, and inventing them is not allowed).
+ * Landing-page copy. Describes what the product does in plain terms. No testimonials, customer
+ * names or usage statistics (none exist, and inventing them is not allowed).
  */
 
 export interface Step {
@@ -28,27 +25,12 @@ export interface Step {
   icon: LucideIcon
 }
 
+/** A real sequence, so it is numbered on the page. */
 export const steps: Step[] = [
-  {
-    title: 'Create your event',
-    description: 'Pick the dates, set a budget and add simple rules, like who should not draw whom.',
-    icon: CalendarPlus,
-  },
-  {
-    title: 'Invite your people',
-    description: 'Send invitations by email or share a link. Everyone joins in a couple of taps.',
-    icon: Mail,
-  },
-  {
-    title: 'Share wishlists',
-    description: 'Participants add ideas, links and sizes so every gift feels personal.',
-    icon: Heart,
-  },
-  {
-    title: 'Draw, chat and reveal',
-    description: 'Wishmas draws names fairly, keeps givers anonymous, and saves the surprise for reveal day.',
-    icon: PartyPopper,
-  },
+  { title: 'Create the event', description: 'Set the dates, a budget and any rules, like who shouldn’t draw whom.', icon: CalendarPlus },
+  { title: 'Invite everyone', description: 'Send invitations by email or share one link with the group.', icon: Mail },
+  { title: 'Collect wishlists', description: 'People add ideas, links and sizes before the draw.', icon: Heart },
+  { title: 'Draw names', description: 'Wishmas makes the matches. Each person sees only their own.', icon: Shuffle },
 ]
 
 export interface Feature {
@@ -57,59 +39,65 @@ export interface Feature {
   icon: LucideIcon
 }
 
-export const features: Feature[] = [
-  { title: 'Fair Secret Santa draw', description: 'Random matching that respects exclusions and never pairs anyone with themselves.', icon: Shuffle },
-  { title: 'Wishlists', description: 'Ideas, links and preferences your Secret Santa can see — and only them.', icon: ListChecks },
-  { title: 'Anonymous chat', description: 'Ask about sizes or favourite colours without giving yourself away.', icon: MessagesSquare },
-  { title: 'Reminders', description: 'Gentle nudges before wishlist deadlines, the draw and exchange day.', icon: Bell },
-  { title: 'Announcements', description: 'Organizers can share updates with every participant at once.', icon: Megaphone },
-  { title: 'Christmas Wall', description: 'A shared festive feed for photos, greetings and reactions.', icon: Sparkles },
-  { title: 'Festive games', description: 'Light-hearted activities to bring the group together.', icon: Gamepad2 },
-  { title: 'Reveal day', description: 'Unveil every Secret Santa together when the moment is right.', icon: PartyPopper },
-]
-
-export interface Benefit {
-  audience: string
-  title: string
-  points: string[]
-  icon: LucideIcon
+export interface Stage {
+  name: string
+  /** Ribbon colour that marks this stage of the season. */
+  tone: 'primary' | 'gold' | 'accent'
+  features: Feature[]
 }
 
-export const benefits: Benefit[] = [
+/** Features grouped by when people use them during the season. */
+export const stages: Stage[] = [
   {
-    audience: 'For organizers',
-    title: 'Run the exchange, not a spreadsheet',
-    points: [
-      'One timeline for invitations, wishlists, draw and reveal',
-      'See who has joined and who still needs a nudge',
-      'Organizations, roles and multiple events in one place',
+    name: 'Before the draw',
+    tone: 'primary',
+    features: [
+      { title: 'Invitations', description: 'By email or link, with a clear deadline to join.', icon: Mail },
+      { title: 'Wishlists', description: 'Ideas, links and sizes your Secret Santa can see.', icon: ListChecks },
+      { title: 'Exclusions', description: 'Keep partners or housemates from drawing each other.', icon: UserX },
     ],
-    icon: Users,
   },
   {
-    audience: 'For participants',
-    title: 'Better gifts, zero awkwardness',
-    points: [
-      'Know exactly what your giftee would love',
-      'Chat anonymously to get the details right',
-      'Everything for the season in one friendly app',
+    name: 'Until the exchange',
+    tone: 'gold',
+    features: [
+      { title: 'Anonymous chat', description: 'Ask your giftee a question without giving yourself away.', icon: MessagesSquare },
+      { title: 'Reminders', description: 'Nudges before wishlist deadlines and exchange day.', icon: Bell },
+      { title: 'Announcements', description: 'Organizers update everyone in one message.', icon: Megaphone },
     ],
-    icon: Heart,
   },
   {
-    audience: 'Privacy by design',
-    title: 'The secret stays a secret',
-    points: [
-      'Assignments are visible only to the giver',
-      'Real identities are never shown in anonymous chat',
-      'Privileged actions are recorded in an audit trail',
+    name: 'On the day',
+    tone: 'accent',
+    features: [
+      { title: 'Gift tracking', description: 'Mark gifts as bought, delivered and received.', icon: Gift },
+      { title: 'Christmas Wall and games', description: 'Share photos and greetings, and play together.', icon: Gamepad2 },
+      { title: 'The reveal', description: 'Find out who your Secret Santa was, all at once.', icon: PartyPopper },
     ],
-    icon: ShieldCheck,
   },
 ]
 
-export const reassurances: Array<{ label: string; icon: LucideIcon }> = [
-  { label: 'Private assignments', icon: Lock },
-  { label: 'Anonymous chat', icon: EyeOff },
-  { label: 'Teams & private groups', icon: Users },
+export const audiences = [
+  {
+    title: 'If you’re organizing',
+    points: [
+      'See who has joined, who has a wishlist and who still needs a nudge.',
+      'Run several events for different teams or families from one account.',
+      'Change dates or rules before the draw without starting over.',
+    ],
+  },
+  {
+    title: 'If you’re taking part',
+    points: [
+      'Know what your giftee would actually like.',
+      'Ask questions anonymously instead of guessing.',
+      'Get reminded before anything is due.',
+    ],
+  },
+]
+
+export const privacyPoints = [
+  { title: 'Matches stay private', text: 'Only the giver sees who they’re giving to. Organizers don’t see the matches either.' },
+  { title: 'Chat stays anonymous', text: 'Your giftee sees “Secret Santa”, never your name or photo.' },
+  { title: 'Admin actions are recorded', text: 'Changes like re-running a draw are logged, so nothing happens quietly.' },
 ]

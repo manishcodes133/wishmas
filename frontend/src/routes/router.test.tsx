@@ -31,15 +31,34 @@ function renderAt(path: string) {
 describe('public routes', () => {
   it('landing page has the hero, both CTAs and all sections', async () => {
     renderAt('/')
-    expect(await screen.findByRole('heading', { level: 1, name: /Thoughtful gifting/ })).toBeInTheDocument()
-    const hero = screen.getByRole('region', { name: /Thoughtful gifting/ })
+    expect(await screen.findByRole('heading', { level: 1, name: /Draw names/ })).toBeInTheDocument()
+    const hero = screen.getByRole('region', { name: /Draw names/ })
     expect(within(hero).getByRole('link', { name: 'Create an event' })).toHaveAttribute('href', '/signup?intent=create-event')
-    expect(within(hero).getByRole('link', { name: 'Join an event' })).toHaveAttribute('href', '/join')
-    for (const name of ['From invitation to reveal in four steps', 'Everything your gift exchange needs', 'Made for organizers, loved by participants']) {
+    expect(within(hero).getByRole('link', { name: 'Join with an invitation' })).toHaveAttribute('href', '/join')
+    for (const name of [
+      'How a Wishmas exchange works',
+      'Something for every week of the season',
+      'The secret stays a secret',
+      'Less admin for organizers, better gifts for everyone',
+      'Start your exchange',
+    ]) {
       expect(screen.getByRole('heading', { level: 2, name })).toBeInTheDocument()
     }
     expect(screen.getByRole('contentinfo')).toBeInTheDocument()
   })
+
+  it('hero draw never picks the excluded partner', async () => {
+    const user = userEvent.setup()
+    renderAt('/')
+    const button = await screen.findByRole('button', { name: 'Draw a name' })
+    for (let i = 0; i < 3; i++) {
+      await user.click(screen.getByRole('button', { name: /Draw (a name|again)/ }))
+      const result = await screen.findByText(/You’re giving to/, undefined, { timeout: 3000 })
+      expect(result.textContent).not.toMatch(/Ben/)
+      await screen.findByRole('button', { name: 'Draw again' })
+    }
+    expect(button).toHaveTextContent('Draw again')
+  }, 15000)
 
   it('renders the 404 page for unknown paths', async () => {
     renderAt('/nope')
@@ -81,6 +100,8 @@ describe('application layouts', () => {
     const nav = screen.getByRole('navigation', { name: 'Event sections' })
     expect(within(nav).getByRole('link', { name: 'Matching' })).toHaveAttribute('aria-current', 'page')
     expect(within(nav).getByRole('link', { name: 'Overview' })).toHaveAttribute('href', '/organizer/events/abc')
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(screen.getByRole('heading', { level: 2, name: 'Matching' })).toBeInTheDocument()
   })
 
   it('profile menu opens and offers sign-in when signed out', async () => {

@@ -8,7 +8,7 @@ Anonymous gifting and Secret Santa platform for organizations and private groups
 
 Docs: [Architecture](docs/ARCHITECTURE.md) · [Database](docs/DATABASE_DESIGN.md) ·
 [API](docs/API_SPECIFICATION.md) · [Security](docs/SECURITY_REQUIREMENTS.md) ·
-[Plan](docs/IMPLEMENTATION_PLAN.md) · [Dev instructions](docs/PROD.md)
+[Design system](docs/DESIGN_SYSTEM.md) · [Plan](docs/IMPLEMENTATION_PLAN.md) · [Dev instructions](docs/PRD.md)
 
 ## Prerequisites
 
@@ -41,7 +41,9 @@ change them in `.env` (and `DB_URL`) if needed.
 
 | URL | What |
 |---|---|
-| http://localhost:5173 | Web app (shows live backend status) |
+| http://localhost:5173 | Web app (landing page) |
+| http://localhost:5173/design-system | Live design-system reference |
+| http://localhost:5173/admin/system | Live backend status |
 | http://localhost:8081/swagger-ui.html | Swagger UI |
 | http://localhost:8081/v3/api-docs | OpenAPI JSON |
 | http://localhost:8081/actuator/health | Health (db, redis, …) |

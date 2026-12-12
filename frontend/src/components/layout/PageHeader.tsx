@@ -16,12 +16,15 @@ export interface PageHeaderProps {
   breadcrumbs?: Breadcrumb[]
   /** Primary page actions (right-aligned on desktop, below title on mobile). */
   actions?: ReactNode
+  /** Use "h2" for a page nested inside a layout that already renders the h1 (e.g. event sections). */
+  level?: 'h1' | 'h2'
   className?: string
 }
 
 /** Standard top-of-page heading for every authenticated page. Also sets the document title. */
-export function PageHeader({ title, description, eyebrow, breadcrumbs, actions, className }: PageHeaderProps) {
+export function PageHeader({ title, description, eyebrow, breadcrumbs, actions, level = 'h1', className }: PageHeaderProps) {
   useDocumentTitle(title)
+  const Heading = level
   return (
     <header className={cn('mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between', className)}>
       <div className="min-w-0">
@@ -46,7 +49,7 @@ export function PageHeader({ title, description, eyebrow, breadcrumbs, actions, 
           </nav>
         )}
         {eyebrow && <p className="eyebrow mb-1 text-gold-ink">{eyebrow}</p>}
-        <h1 className="text-title text-ink">{title}</h1>
+        <Heading className={level === 'h1' ? 'text-title text-ink' : 'text-heading text-ink'}>{title}</Heading>
         {description && <p className="mt-2 max-w-2xl text-body text-ink-muted">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}

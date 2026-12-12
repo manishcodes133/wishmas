@@ -1,0 +1,18 @@
+# Local development profile (default).
+# Imports the repository-root .env (shared with docker compose) when the backend is started from
+# backend/ or from the repository root. Real environment variables still take precedence.
+spring:
+  config:
+    import:
+      - optional:file:../.env[.properties]
+      - optional:file:.env[.properties]
+
+logging:
+  level:
+    com.wishmas: DEBUG
+    org.flywaydb: INFO
+
+management:
+  endpoint:
+    health:
+      show-details: always

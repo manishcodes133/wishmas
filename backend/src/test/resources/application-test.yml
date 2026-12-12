@@ -1,0 +1,6 @@
+# Test profile: isolated from the developer's .env. Datasource and Redis connection details are
+# supplied by Testcontainers (@ServiceConnection).
+wishmas:
+  environment: test
+  cors:
+    allowed-origins: http://localhost:5173

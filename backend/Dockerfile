@@ -1,7 +1,7 @@
 # Wishmas backend: production image.
 #   docker build -t wishmas-backend:<version> backend/
 # Build stage compiles with the Maven wrapper (tests run in CI, not in the image build).
-FROM eclipse-temurin:21-jdk-alpine AS build
+FROM eclipse-temurin:25-jdk-alpine AS build
 WORKDIR /workspace
 COPY .mvn/ .mvn/
 COPY mvnw pom.xml ./
@@ -12,7 +12,7 @@ RUN ./mvnw -q -B -DskipTests package \
     && java -Djarmode=tools -jar target/*.jar extract --layers --launcher --destination target/extracted
 
 # Runtime: JRE only, non-root, read-only friendly (writes only to the uploads volume and /tmp).
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 RUN addgroup -S wishmas && adduser -S -G wishmas -H -s /sbin/nologin wishmas \
     && mkdir -p /var/lib/wishmas/uploads && chown wishmas:wishmas /var/lib/wishmas/uploads \
     && apk add --no-cache curl

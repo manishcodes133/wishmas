@@ -3,7 +3,7 @@
 #   docker build -t wishmas-web:<version> frontend/
 # VITE_API_BASE_URL stays empty for the same-origin deployment; set it only when the API is on
 # another origin (then also extend CORS_ALLOWED_ORIGINS and the CSP connect-src).
-FROM node:22-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund

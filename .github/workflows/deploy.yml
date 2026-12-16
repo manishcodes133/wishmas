@@ -56,7 +56,7 @@ jobs:
           echo "backend_repo=ghcr.io/$owner/wishmas-backend" >> "$GITHUB_OUTPUT"
           echo "web_repo=ghcr.io/$owner/wishmas-web" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ steps.meta.outputs.sha }}
 
@@ -106,7 +106,7 @@ jobs:
     env:
       DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/opt/wishmas' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.build.outputs.sha }}
 

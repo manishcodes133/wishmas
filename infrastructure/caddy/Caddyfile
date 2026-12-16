@@ -1,0 +1,56 @@
+# Wishmas edge: automatic HTTPS (Let's Encrypt), security headers, the SPA, and the backend proxy.
+# Required environment (from compose): WISHMAS_DOMAIN, ACME_EMAIL.
+# Access logging is deliberately off: invitation and join URLs carry secret tokens.
+
+{
+	email {$ACME_EMAIL}
+}
+
+{$WISHMAS_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		Cross-Origin-Opener-Policy "same-origin"
+		-Server
+	}
+
+	# REST API and STOMP over WebSocket (upgrades are proxied automatically).
+	@backend path /api/* /ws
+	handle @backend {
+		# Largest legitimate body is a 5 MB wall photo (multipart); the backend enforces 6 MB too.
+		request_body {
+			max_size 8MB
+		}
+		# Caddy sets X-Forwarded-For/-Proto/-Host and drops client-supplied values (no trusted_proxies),
+		# so the backend sees the real client address and scheme. Do not publish the backend directly.
+		reverse_proxy backend:8081
+	}
+
+	# Public liveness summary for the admin System page and uptime monitors (no details).
+	handle /actuator/health {
+		reverse_proxy backend:8082
+	}
+
+	# Everything else the backend has (metrics, Swagger, other actuator endpoints) stays private.
+	@private path /actuator/* /swagger-ui* /v3/api-docs*
+	handle @private {
+		respond 404
+	}
+
+	# The single-page app.
+	handle {
+		root * /srv
+		header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' wss://{$WISHMAS_DOMAIN}; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+		header X-Frame-Options "DENY"
+		@hashed path /assets/*
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		@unhashed not path /assets/*
+		header @unhashed Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}

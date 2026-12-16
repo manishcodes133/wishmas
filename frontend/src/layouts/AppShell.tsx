@@ -1,22 +1,26 @@
-import { Bell, LogIn, LogOut, Menu, Settings, UserRound } from 'lucide-react'
+import { LogOut, Menu, Settings, UserRound } from 'lucide-react'
+import { ThemeToggle } from '@/components/theme/ThemeToggle'
+import { NotificationBell } from '@/features/notifications/NotificationBell'
+import { OrganizationSwitcher } from '@/features/organizations/OrganizationSwitcher'
 import { useState, type ReactNode } from 'react'
-import { NavLink, useLocation } from 'react-router'
+import { NavLink, useLocation, useNavigate } from 'react-router'
 import { Logo } from '@/components/brand/Logo'
+import { Alert } from '@/components/feedback/Alert'
+import { useToast } from '@/components/feedback/useToast'
 import { AnimatedOutlet } from '@/components/layout/AnimatedOutlet'
 import { Drawer } from '@/components/overlay/Drawer'
 import { DropdownMenu, type DropdownItem } from '@/components/overlay/DropdownMenu'
-import { Tooltip } from '@/components/overlay/Tooltip'
 import { Avatar } from '@/components/ui/Avatar'
 import { Badge } from '@/components/ui/Badge'
+import { Button } from '@/components/ui/Button'
 import { buttonStyles } from '@/components/ui/buttonStyles'
+import * as authApi from '@/features/auth/api'
+import { useAuth } from '@/features/auth/authContext'
+import { describeAuthError } from '@/features/auth/errors'
+import { isPlatformStaff } from '@/features/auth/types'
+import { useAvatarUrl } from '@/features/profile/useAvatarUrl'
 import { cn } from '@/lib/cn'
 import { areaLinks, type NavItem, type NavSection } from './navigation'
-
-export interface ShellUser {
-  name: string
-  email: string
-  avatarUrl?: string | null
-}
 
 export interface AppShellProps {
   /** e.g. "Participant", "Organizer", "Platform admin". */
@@ -27,11 +31,8 @@ export interface AppShellProps {
   bottomNav?: NavItem[]
   /** Rendered above the nav in the sidebar, e.g. an organization switcher. */
   sidebarTop?: ReactNode
+  /** Notification center path; when set, the header shows the notification bell. */
   notificationsTo?: string
-  /** Unread count from the notifications module; omit until it exists. */
-  unreadCount?: number
-  /** Signed-in user, supplied by the auth module. Undefined renders the signed-out menu. */
-  user?: ShellUser
 }
 
 function SidebarNav({ sections, onNavigate }: { sections: NavSection[]; onNavigate?: () => void }) {
@@ -99,49 +100,95 @@ function BottomNav({ items }: { items: NavItem[] }) {
   )
 }
 
-function ProfileMenu({ user, settingsTo }: { user?: ShellUser; settingsTo: string }) {
-  const items: DropdownItem[] = user
-    ? [
-        { label: 'Profile', to: settingsTo, icon: <UserRound aria-hidden="true" /> },
-        { label: 'Settings', to: settingsTo, icon: <Settings aria-hidden="true" /> },
-        { type: 'separator' },
-        { type: 'label', label: 'Switch area' },
-        ...areaLinks.map(({ label, to, icon: Icon }) => ({ label, to, icon: <Icon aria-hidden="true" /> })),
-        { type: 'separator' },
-        // Wired to the auth module's logout in the authentication phase.
-        { label: 'Sign out', icon: <LogOut aria-hidden="true" />, tone: 'danger', disabled: true },
-      ]
-    : [
-        { label: 'Sign in', to: '/login', icon: <LogIn aria-hidden="true" /> },
-        { type: 'separator' },
-        { type: 'label', label: 'Switch area' },
-        ...areaLinks.map(({ label, to, icon: Icon }) => ({ label, to, icon: <Icon aria-hidden="true" /> })),
-      ]
+/** Where every area's "My profile" and "Settings" live: the profile belongs to the account, not an area. */
+const PROFILE_PATH = '/app/profile'
+const SETTINGS_PATH = '/app/settings'
+
+function ProfileMenu() {
+  const { user, signOut } = useAuth()
+  const navigate = useNavigate()
+  const avatarUrl = useAvatarUrl(user)
+  if (!user) return null
+
+  const areas = areaLinks.filter((area) => area.to !== '/admin' || isPlatformStaff(user.role))
+  const items: DropdownItem[] = [
+    { label: 'My profile', to: PROFILE_PATH, icon: <UserRound aria-hidden="true" /> },
+    { label: 'Settings', to: SETTINGS_PATH, icon: <Settings aria-hidden="true" /> },
+    ...(areas.length > 1
+      ? ([
+          { type: 'separator' },
+          { type: 'label', label: 'Switch area' },
+          ...areas.map(({ label, to, icon: Icon }) => ({ label, to, icon: <Icon aria-hidden="true" /> })),
+        ] satisfies DropdownItem[])
+      : []),
+    { type: 'separator' },
+    {
+      label: 'Sign out',
+      icon: <LogOut aria-hidden="true" />,
+      tone: 'danger',
+      // Leave the protected area first so the guard doesn't bounce a deliberate sign-out to /login.
+      onSelect: () => {
+        navigate('/')
+        void signOut()
+      },
+    },
+  ]
 
   return (
     <DropdownMenu
       items={items}
       header={
-        user ? (
-          <div className="min-w-0">
-            <p className="truncate text-label text-ink">{user.name}</p>
-            <p className="truncate text-helper text-ink-muted">{user.email}</p>
-          </div>
-        ) : (
-          <p className="text-helper text-ink-muted">You are not signed in.</p>
-        )
+        <div className="min-w-0">
+          <p className="truncate text-label text-ink">{user.effectiveName}</p>
+          <p className="truncate text-helper text-ink-muted">{user.email}</p>
+        </div>
       }
       trigger={(props) => (
         <button
           type="button"
-          aria-label={user ? `Account menu for ${user.name}` : 'Account menu'}
+          aria-label={`Account menu for ${user.effectiveName}`}
           className="flex items-center gap-2 rounded-full p-0.5 transition-shadow hover:ring-4 hover:ring-primary-soft focus-visible:outline-2 focus-visible:outline-focus"
           {...props}
         >
-          <Avatar name={user?.name} src={user?.avatarUrl} size="sm" />
+          <Avatar name={user.effectiveName} src={avatarUrl} size="sm" />
         </button>
       )}
     />
+  )
+}
+
+/** Shown to signed-in users who have not confirmed their email: participation is locked until they do. */
+function VerifyEmailBanner() {
+  const { user } = useAuth()
+  const toast = useToast()
+  const [sending, setSending] = useState(false)
+  if (!user || user.emailVerified) return null
+
+  const resend = async () => {
+    setSending(true)
+    try {
+      await authApi.resendVerification(user.email)
+      toast.success('Verification email sent', `Check ${user.email} for the link.`)
+    } catch (error) {
+      toast.error('Couldn’t send the email', describeAuthError(error))
+    } finally {
+      setSending(false)
+    }
+  }
+
+  return (
+    <Alert
+      tone="warning"
+      title="Verify your email to join events"
+      className="mb-6"
+      action={
+        <Button size="sm" variant="outline" onClick={resend} isLoading={sending}>
+          Resend verification email
+        </Button>
+      }
+    >
+      We sent a link to {user.email}. You can look around, but joining events and other participation unlocks once it’s confirmed.
+    </Alert>
   )
 }
 
@@ -150,13 +197,12 @@ function ProfileMenu({ user, settingsTo }: { user?: ShellUser; settingsTo: strin
  * mobile, sticky header with notifications and profile menu. Participant, Organizer and Admin
  * layouts are thin configurations of this component.
  */
-export function AppShell({ areaLabel, homeTo, sections, bottomNav, sidebarTop, notificationsTo, unreadCount, user }: AppShellProps) {
+export function AppShell({ areaLabel, homeTo, sections, bottomNav, sidebarTop, notificationsTo }: AppShellProps) {
   const { pathname } = useLocation()
   // The drawer is open only for the path it was opened on, so any navigation closes it.
   const [drawerOpenedAt, setDrawerOpenedAt] = useState<string | null>(null)
   const drawerOpen = drawerOpenedAt === pathname
   const setDrawerOpen = (open: boolean) => setDrawerOpenedAt(open ? pathname : null)
-  const settingsTo = `${homeTo}/settings`
 
   const sidebarContent = (
     <>
@@ -209,32 +255,17 @@ export function AppShell({ areaLabel, homeTo, sections, bottomNav, sidebarTop, n
               {areaLabel}
             </Badge>
 
-            <div className="ml-auto flex items-center gap-1.5">
-              {notificationsTo && (
-                <Tooltip content="Notifications">
-                  <NavLink
-                    to={notificationsTo}
-                    aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'}
-                    className={cn(buttonStyles({ variant: 'ghost', size: 'icon' }), 'relative')}
-                  >
-                    <Bell className="size-5" aria-hidden="true" />
-                    {!!unreadCount && (
-                      <span
-                        aria-hidden="true"
-                        className="absolute right-2 top-2 flex min-w-4.5 items-center justify-center rounded-full bg-accent px-1 text-caption leading-4.5 text-white ring-2 ring-surface"
-                      >
-                        {unreadCount > 9 ? '9+' : unreadCount}
-                      </span>
-                    )}
-                  </NavLink>
-                </Tooltip>
-              )}
-              <ProfileMenu user={user} settingsTo={settingsTo} />
+            <div className="ml-auto flex items-center gap-2">
+              <OrganizationSwitcher />
+              <ThemeToggle />
+              {notificationsTo && <NotificationBell centerTo={notificationsTo} />}
+              <ProfileMenu />
             </div>
           </div>
         </header>
 
         <main id="main" tabIndex={-1} className={cn('container-page py-6 outline-none sm:py-8', bottomNav && 'pb-28 lg:pb-8')}>
+          <VerifyEmailBanner />
           <AnimatedOutlet />
         </main>
       </div>

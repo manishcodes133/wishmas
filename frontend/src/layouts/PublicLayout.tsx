@@ -4,8 +4,11 @@ import { Link, useLocation } from 'react-router'
 import { Logo } from '@/components/brand/Logo'
 import { RibbonDivider } from '@/components/festive/Ornaments'
 import { AnimatedOutlet } from '@/components/layout/AnimatedOutlet'
+import { ScrollProgress } from '@/components/motion/ScrollProgress'
 import { Drawer } from '@/components/overlay/Drawer'
+import { ThemeToggle } from '@/components/theme/ThemeToggle'
 import { Button, ButtonLink } from '@/components/ui/Button'
+import { useAuth } from '@/features/auth/authContext'
 import { cn } from '@/lib/cn'
 
 const sectionLinks = [
@@ -36,6 +39,8 @@ export function PublicLayout() {
   const menuOpen = menuOpenedAt === routeKey
   const setMenuOpen = (open: boolean) => setMenuOpenedAt(open ? routeKey : null)
   const scrolled = useScrolled()
+  const { status } = useAuth()
+  const signedIn = status === 'authenticated'
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -49,7 +54,7 @@ export function PublicLayout() {
       <header
         className={cn(
           'sticky top-0 z-30 transition-[background-color,box-shadow,border-color] duration-200',
-          scrolled ? 'border-b border-border bg-surface/90 shadow-card backdrop-blur' : 'border-b border-transparent bg-background',
+          scrolled ? 'border-b border-border bg-surface/90 shadow-card backdrop-blur' : 'border-b border-transparent bg-background/70 backdrop-blur-sm',
         )}
       >
         <div className="container-page flex h-16 items-center gap-6">
@@ -68,18 +73,29 @@ export function PublicLayout() {
               ))}
             </ul>
           </nav>
-          <div className="ml-auto hidden items-center gap-2 sm:flex">
-            <ButtonLink to="/login" variant="ghost" size="sm">
-              Sign in
-            </ButtonLink>
-            <ButtonLink to="/signup?intent=create-event" size="sm">
-              Create an event
-            </ButtonLink>
+          <div className="ml-auto flex items-center gap-2">
+            <ThemeToggle />
+          </div>
+          <div className="hidden items-center gap-2 sm:flex">
+            {signedIn ? (
+              <ButtonLink to="/app" size="sm">
+                Open Wishmas
+              </ButtonLink>
+            ) : (
+              <>
+                <ButtonLink to="/login" variant="ghost" size="sm">
+                  Sign in
+                </ButtonLink>
+                <ButtonLink to="/signup?intent=create-event" size="sm">
+                  Create an event
+                </ButtonLink>
+              </>
+            )}
           </div>
           <Button
             variant="ghost"
             size="icon"
-            className="ml-auto sm:ml-0 md:hidden"
+            className="md:hidden"
             onClick={() => setMenuOpen(true)}
             aria-label="Open menu"
             aria-expanded={menuOpen}
@@ -87,6 +103,7 @@ export function PublicLayout() {
             <Menu className="size-5" aria-hidden="true" />
           </Button>
         </div>
+        <ScrollProgress />
       </header>
 
       <Drawer open={menuOpen} onClose={() => setMenuOpen(false)} title="Menu" side="right">
@@ -102,15 +119,23 @@ export function PublicLayout() {
             </a>
           ))}
           <div className="mt-4 flex flex-col gap-2 border-t border-border pt-4">
-            <ButtonLink to="/signup?intent=create-event" fullWidth size="lg">
-              Create an event
-            </ButtonLink>
-            <ButtonLink to="/join" variant="outline" fullWidth size="lg">
-              Join an event
-            </ButtonLink>
-            <ButtonLink to="/login" variant="ghost" fullWidth size="lg">
-              Sign in
-            </ButtonLink>
+            {signedIn ? (
+              <ButtonLink to="/app" fullWidth size="lg">
+                Open Wishmas
+              </ButtonLink>
+            ) : (
+              <>
+                <ButtonLink to="/signup?intent=create-event" fullWidth size="lg">
+                  Create an event
+                </ButtonLink>
+                <ButtonLink to="/join" variant="outline" fullWidth size="lg">
+                  Join an event
+                </ButtonLink>
+                <ButtonLink to="/login" variant="ghost" fullWidth size="lg">
+                  Sign in
+                </ButtonLink>
+              </>
+            )}
           </div>
         </nav>
       </Drawer>

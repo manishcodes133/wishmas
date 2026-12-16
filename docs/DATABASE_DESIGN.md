@@ -50,9 +50,9 @@ users ─┬─< memberships >── organizations ──< events ──< partic
 |---|---|---|
 | `users` | email, password_hash, display_name, email_verified_at, status | `uq_users_email` on `lower(email)` |
 | `refresh_tokens` | user_id, token_hash, family_id, expires_at, revoked_at | index on `token_hash` (unique), `user_id` |
-| `organizations` | name, slug, type (COMPANY/GROUP), owner_id | `uq_organizations_slug` |
-| `memberships` | organization_id, user_id, role (OWNER/ADMIN/MEMBER), status | `uq_memberships_org_user` |
-| `invitations` | organization_id, event_id?, email, token_hash, role, expires_at, accepted_at, revoked_at | unique `token_hash`; index `(organization_id, lower(email))` |
+| `organizations` | name, slug, type (COMPANY/PRIVATE_GROUP/COMMUNITY), visibility, status — **no owner column** (implemented in V3, see ORGANIZATIONS.md) | `uq_organizations_slug` |
+| `memberships` | organization_id, user_id, role (OWNER/ADMIN/MEMBER), status (ACTIVE/SUSPENDED/LEFT) (implemented in V3) | `uq_memberships_org_user`, one owner per org, owner required at commit |
+| `organization_invitations` | organization_id, invited_email, invited_by_user_id, membership_role (ADMIN/MEMBER only), token_hash, status, delivery_status, expires_at, accepted/declined/revoked_at (implemented in V4; event-specific invitations are a later phase) | unique `token_hash`; partial unique `(organization_id, invited_email) WHERE status='PENDING'` |
 | `events` | organization_id, name, status, budget_amount, currency, time_zone, join_deadline, wishlist_deadline, draw_at, exchange_at, reveal_at | index `(organization_id, status)` |
 | `participants` | event_id, user_id, status, joined_at | `uq_participants_event_user` |
 | `exclusions` | event_id, participant_id, excluded_participant_id | unique triple; `ck` participant ≠ excluded |
@@ -77,3 +77,151 @@ users ─┬─< memberships >── organizations ──< events ──< partic
 - **Tokens:** invitation, verification, reset and refresh tokens are stored as SHA-256 hashes only.
 
 These points are proposals pending the PRD (see ARCHITECTURE.md §8).
+
+## 4. Implemented in Phase 03 (`V2__auth_and_users.sql`)
+
+`users`, `user_avatars`, `auth_tokens`, `refresh_tokens` — see [AUTHENTICATION.md](AUTHENTICATION.md) §3.
+Email uniqueness is a unique index plus a `lower(email) = email` CHECK. Avatars are `bytea` in the
+database (deliberate simplification). All token tables store SHA-256 hashes only.
+
+## 5. Implemented in Phase 04 (`V3__profiles_organizations_memberships.sql`)
+
+`user_profiles`, `organizations`, `memberships`, plus two deferred constraint triggers that make
+"an organization always has exactly one active owner" a database guarantee. Ownership is the OWNER
+membership, never a duplicated column. Full description: [ORGANIZATIONS.md](ORGANIZATIONS.md) §1.
+
+## 6. Implemented in Phase 05 (`V4__organization_invitations.sql`)
+
+`organization_invitations`: only the SHA-256 **hash** of the token is stored (unique); `membership_role`
+is constrained to `ADMIN`/`MEMBER` (ownership can never be granted by invitation); status, delivery
+status and the matching timestamps are tied together by CHECK constraints (`ACCEPTED` iff `accepted_at`
+and `accepted_by_user_id` are set, and so on); a **partial unique index** allows at most one `PENDING`
+invitation per organization and address; further indexes cover organization + created date, e-mail,
+status and pending expiry. Foreign keys to organizations and users are RESTRICT. Full description:
+[INVITATIONS.md](INVITATIONS.md).
+
+## 7. Implemented in Phase 06 (`V5__events.sql`)
+
+`events` (replacing the planned row in §3.1, with these columns: budget `has_budget_limit`/min/max/
+`currency`; `registration_opens_at`/`closes_at`, `participant_limit`, `minimum_participants` and the
+registration flags; `matching_scheduled_at`, `gift_purchase_deadline`, `gift_exchange_at`,
+`reveal_scheduled_at`; participation flags; `published_at`, cancellation fields; optimistic `version`).
+Unique `(organization_id, slug)`; CHECK constraints for formats, budget consistency, participant
+bounds, window and reveal order, and cancellation/publish consistency; partial indexes for the
+scheduler. `event_status_changes` is an append-only history (actor null = automatic). Foreign keys to
+organizations and users are RESTRICT. No participants table yet. Details: [EVENTS.md](EVENTS.md) §2.
+
+## 8. Implemented in Phase 07 (`V6__event_participants.sql`)
+
+`event_participants` (unique `(event_id, user_id)`, status/source CHECKs, status-timestamp consistency,
+indexes on `(event_id, status)` and `(user_id, status)`), `event_participant_actions` (append-only log)
+and the hashed event join link on `events`. Details: [PARTICIPANTS.md](PARTICIPANTS.md) §1.
+
+## 9. Implemented in Phase 08 (`V7__wishlists.sql`)
+
+`event_wishlists` (one per participant) and `wishlist_items` (soft-deleted via `REMOVED`, URL scheme,
+price/currency and length CHECKs, index on `(wishlist_id, position)` for visible items). Details:
+[WISHLISTS.md](WISHLISTS.md) §1.
+
+## 10. Implemented in Phase 09 (`V8__matching.sql`)
+
+`matching_configurations`, `matching_exclusions`, `matching_runs` (one active run per event via a partial
+unique index; rematch reason CHECK), `matching_assignments` (derangement constraints per run, partial unique
+active giver/receiver per event) and `matching_audit` (no pairs). Details: [MATCHING.md](MATCHING.md) §1.
+
+## 11. Implemented in Phase 10 (`V9__chat.sql`)
+
+`chat_conversations` (one per run + Santa, persona, sequence counter, pause state),
+`chat_conversation_members` (role, read marker), `chat_messages` (per-conversation `seq`, duplicate-safe
+`client_message_id`, length CHECK) and `chat_message_reports`. Details: [CHAT.md](CHAT.md) §1.
+
+## 12. Implemented in Phase 11 (`V10__gifts.sql`)
+
+`gifts`: one per matching assignment, status CHECK, name required from `SELECTED`, URL/price/length
+CHECKs, indexes on `(event_id, status)` and `giver_user_id`. Details: [GIFTS.md](GIFTS.md) §1.
+
+## 13. Implemented in Phase 12 (`V11__notifications.sql`)
+
+Tables:
+- `notifications`: replaces the planned `payload jsonb` design with typed columns, plus `dedupe_key` and `collapse_key` (a partial unique index while unread).
+- `notification_deliveries`: the e-mail outbox.
+- `notification_preferences`
+- `notification_category_preferences`
+- `reminder_schedules`: unique `(event_id, type, due_at)`.
+
+Details: [NOTIFICATIONS.md](NOTIFICATIONS.md) §1.
+
+## 14. Implemented in Phase 13 (`V12__christmas_wall.sql`)
+
+Two columns are added to `events`: `wall_enabled` and `allow_anonymous_wall_posts`.
+
+New tables:
+- `wall_posts`: type, anonymous, title, body, image metadata, status, pinned, archived and edited. Announcement and image rules are CHECKs. A feed index covers `(event_id, created_at DESC, id DESC)` where the post is visible.
+- `wall_comments`
+- `wall_likes`: primary key `(post_id, user_id)`.
+- `wall_reports`: exactly one target, and one report per person and item.
+
+This replaces the planned `wall_reactions` (emoji) with plain likes. It also replaces the separate `announcements` table: announcements are wall posts of type ANNOUNCEMENT.
+Details: [CHRISTMAS_WALL.md](CHRISTMAS_WALL.md) §1.
+
+## 15. Implemented in Phase 14 (`V13__games_and_cards.sql`)
+
+New tables:
+- `event_activities`: per-event settings; a missing row means the activity is off.
+- `trivia_questions`
+- `trivia_sessions`: one running attempt per person.
+- `trivia_answers`
+- `emoji_progress`
+- `daily_challenge_completions`: one per person and event-local day.
+- `spin_results`: one per person and event-local day.
+- `greeting_cards`: status, scheduling, a due-delivery index and read/removed flags.
+
+The notification category CHECKs gain `ACTIVITIES`. Details: [GAMES_AND_CARDS.md](GAMES_AND_CARDS.md) §1.
+
+## 16. Implemented in Phase 15 (`V14__reveal.sql`)
+
+New tables:
+- `reveal_settings`: organizer settings per event; a missing row means the defaults.
+- `event_reveals`: one row per revealed event, which makes the reveal idempotent. It also holds
+  `archived_at`.
+- `santa_guesses`: per matching run. It is unique per attempt and per person guessed, and a CHECK
+  forbids guessing yourself.
+
+Assignments are never copied, and whether a guess was right is not stored.
+Details: [REVEAL.md](REVEAL.md) §1.
+
+## 17. Implemented in Phase 16 (`V15__platform_admin.sql`)
+
+**Changes to existing tables:**
+- `users.platform_role` is now `USER`, `PLATFORM_MODERATOR` or `PLATFORM_ADMIN` (`ADMIN` rows were
+  migrated).
+- `users.status` gains `SUSPENDED`, with new columns `suspended_at`, `suspended_by` and
+  `suspension_reason`.
+- `organizations` gains `suspended_at` and `suspension_reason`.
+
+**New tables:**
+- `audit_log`: append-only, enforced by a trigger. `details` is a JSON object of at most 4 KB.
+- `user_reports`
+- `moderation_reviews`: keyed by `(source, report_id)`; a missing row means OPEN.
+- `moderation_notes`
+
+Details: [PLATFORM_ADMIN.md](PLATFORM_ADMIN.md) §1.
+
+## 18. Production operation (Phase 18, no migration)
+
+**Roles** (`infrastructure/postgres/init/01-roles.sh`, run on first initialization):
+- `wishmas_owner` owns the `public` schema and runs Flyway.
+- `wishmas_app` gets `SELECT`, `INSERT`, `UPDATE` and `DELETE` on every table through default
+  privileges, and nothing else.
+- The superuser is used only for backups and restores.
+
+**Pool and limits:**
+- Hikari pool of 10 per instance, `max-lifetime` 30 min, `keepalive` 5 min.
+- Query timeout 15 s, transaction timeout 30 s.
+- `idle_in_transaction_session_timeout` is 60 s.
+
+**Backups and retention:**
+- Backups are `pg_dump -Fc`; see [BACKUP_AND_RESTORE.md](BACKUP_AND_RESTORE.md).
+- Retention: `NotificationRetentionJob` deletes read in-app notifications, and finished e-mail-only
+  ones, after `NOTIFICATION_RETENTION_DAYS`.
+- The audit log is kept and is append-only.

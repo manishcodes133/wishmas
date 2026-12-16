@@ -3,24 +3,17 @@ import {
   Bell,
   Building2,
   CalendarDays,
-  CalendarPlus,
   ChartColumn,
   Flag,
-  Gamepad2,
   Gift,
   Heart,
   House,
   LayoutDashboard,
-  ListChecks,
-  Mail,
-  Megaphone,
   MessagesSquare,
-  PartyPopper,
   ScrollText,
   Server,
   Settings,
-  Shuffle,
-  Sparkles,
+  UserRound,
   Users,
   type LucideIcon,
 } from 'lucide-react'
@@ -31,8 +24,8 @@ export interface NavItem {
   icon: LucideIcon
   /** Match only the exact path (for index routes). */
   end?: boolean
-  /** One-line description shown on the placeholder page until the module is built. */
-  description?: string
+  /** Platform admin area: hidden from platform moderators (the backend enforces it too). */
+  adminOnly?: boolean
 }
 
 export interface NavSection {
@@ -46,59 +39,29 @@ export interface NavSection {
 export const participantNav: NavSection[] = [
   {
     items: [
-      { label: 'Home', to: '/app', icon: House, end: true, description: 'Your events, deadlines and Secret Santa at a glance.' },
-      { label: 'My events', to: '/app/events', icon: CalendarDays, description: 'Events you have joined or been invited to.' },
-      { label: 'Wishlist', to: '/app/wishlist', icon: Heart, description: 'Tell your Secret Santa what would make you smile.' },
-      { label: 'Messages', to: '/app/messages', icon: MessagesSquare, description: 'Anonymous chat with your giver and your giftee.' },
-      { label: 'Gifts', to: '/app/gifts', icon: Gift, description: 'Track the gift you are giving and the one coming to you.' },
+      { label: 'Home', to: '/app', icon: House, end: true },
+      { label: 'Organizations', to: '/app/organizations', icon: Building2 },
+      { label: 'My events', to: '/app/events', icon: CalendarDays },
+      { label: 'Wishlist', to: '/app/wishlist', icon: Heart },
+      { label: 'Messages', to: '/app/messages', icon: MessagesSquare },
+      { label: 'Gifts', to: '/app/gifts', icon: Gift },
     ],
   },
   {
     title: 'Account',
     items: [
-      { label: 'Notifications', to: '/app/notifications', icon: Bell, description: 'Reminders, announcements and updates.' },
-      { label: 'Settings', to: '/app/settings', icon: Settings, description: 'Profile, email and notification preferences.' },
+      { label: 'Notifications', to: '/app/notifications', icon: Bell },
+      { label: 'Profile', to: '/app/profile', icon: UserRound },
+      { label: 'Settings', to: '/app/settings', icon: Settings },
     ],
   },
 ]
 
-/** Mobile bottom navigation: the five most-used participant destinations. */
+/**
+ * Mobile bottom navigation: the most-used participant destinations. Wishlist, Messages and Gifts open
+ * that part of the person's event (or let them choose one); organizing happens inside organizations.
+ */
 export const participantBottomNav: NavItem[] = participantNav[0]!.items
-
-/* ---------------- Organizer ---------------- */
-
-export const organizerNav: NavSection[] = [
-  {
-    title: 'Organization',
-    items: [
-      { label: 'Dashboard', to: '/organizer', icon: LayoutDashboard, end: true },
-      { label: 'Members', to: '/organizer/members', icon: Users, description: 'People in your organization and their roles.' },
-      { label: 'Invitations', to: '/organizer/invitations', icon: Mail, description: 'Invite people by email or shareable link.' },
-      { label: 'Announcements', to: '/organizer/announcements', icon: Megaphone, description: 'Share news with everyone in your organization.' },
-      { label: 'Settings', to: '/organizer/settings', icon: Settings, description: 'Organization name, branding and defaults.' },
-    ],
-  },
-  {
-    title: 'Events',
-    items: [
-      { label: 'All events', to: '/organizer/events', icon: CalendarDays, end: true, description: 'Every gift exchange your organization runs.' },
-      { label: 'Create event', to: '/organizer/events/new', icon: CalendarPlus, description: 'Set dates, budget and rules for a new exchange.' },
-    ],
-  },
-]
-
-/** Sub-navigation inside a single event (`/organizer/events/:eventId/...`). Paths are relative. */
-export const eventManagementNav: NavItem[] = [
-  { label: 'Overview', to: '', icon: LayoutDashboard, end: true, description: 'Status, timeline and key dates for this event.' },
-  { label: 'Participants', to: 'participants', icon: Users, description: 'Who has joined, pending invitations and exclusions.' },
-  { label: 'Wishlists', to: 'wishlists', icon: ListChecks, description: 'Which participants have completed their wishlist.' },
-  { label: 'Matching', to: 'matching', icon: Shuffle, description: 'Run the Secret Santa draw. Assignments stay private.' },
-  { label: 'Announcements', to: 'announcements', icon: Megaphone, description: 'Messages to everyone in this event.' },
-  { label: 'Christmas Wall', to: 'wall', icon: Sparkles, description: 'The shared festive feed for this event.' },
-  { label: 'Games', to: 'games', icon: Gamepad2, description: 'Optional festive activities.' },
-  { label: 'Reveal', to: 'reveal', icon: PartyPopper, description: 'Schedule or start the big reveal.' },
-  { label: 'Settings', to: 'settings', icon: Settings, description: 'Dates, budget and rules.' },
-]
 
 /* ---------------- Platform admin ---------------- */
 
@@ -108,22 +71,22 @@ export const adminNav: NavSection[] = [
     items: [
       { label: 'Overview', to: '/admin', icon: LayoutDashboard, end: true },
       { label: 'Analytics', to: '/admin/analytics', icon: ChartColumn },
-      { label: 'Organizations', to: '/admin/organizations', icon: Building2, description: 'All organizations on the platform.' },
-      { label: 'Users', to: '/admin/users', icon: Users, description: 'Accounts, verification and access.' },
+      { label: 'Organizations', to: '/admin/organizations', icon: Building2, adminOnly: true },
+      { label: 'Users', to: '/admin/users', icon: Users, adminOnly: true },
+      { label: 'Events', to: '/admin/events', icon: CalendarDays, adminOnly: true },
     ],
   },
   {
     title: 'Trust & safety',
     items: [
-      { label: 'Moderation', to: '/admin/moderation', icon: Flag, description: 'Reported content awaiting review.' },
-      { label: 'Audit log', to: '/admin/audit', icon: ScrollText, description: 'Record of privileged actions.' },
+      { label: 'Moderation', to: '/admin/moderation', icon: Flag },
+      { label: 'Audit log', to: '/admin/audit', icon: ScrollText, adminOnly: true },
       { label: 'System', to: '/admin/system', icon: Server },
     ],
   },
 ]
 
 export const areaLinks = [
-  { label: 'Participant', to: '/app', icon: Activity },
-  { label: 'Organizer', to: '/organizer', icon: Building2 },
+  { label: 'My Wishmas', to: '/app', icon: Activity },
   { label: 'Platform admin', to: '/admin', icon: ScrollText },
 ] as const

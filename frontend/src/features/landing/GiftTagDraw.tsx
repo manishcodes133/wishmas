@@ -70,7 +70,7 @@ export function GiftTagDraw() {
         className="relative"
       >
         <div
-          className="relative bg-primary py-8 pl-[22%] pr-8 text-ink-inverse [clip-path:polygon(16%_0,100%_0,100%_100%,16%_100%,0_50%)] sm:py-10"
+          className="relative bg-green-800 shadow-overlay py-8 pl-[22%] pr-8 text-white [clip-path:polygon(16%_0,100%_0,100%_100%,16%_100%,0_50%)] sm:py-10"
           role="img"
           aria-label={shown && phase === 'done' ? `Gift tag: to ${shown}, from your Secret Santa` : 'Blank gift tag'}
         >

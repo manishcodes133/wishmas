@@ -83,7 +83,88 @@ Codes are stable; new codes may be added, existing ones are never renamed.
 | GET | `/actuator/health/readiness` | Public | Readiness probe. |
 | GET | `/actuator/info` | Public | Build info. |
 | GET | `/v3/api-docs`, `/swagger-ui.html` | Public (disabled in prod by default) | OpenAPI. |
-| — | `/ws` | Authenticated | STOMP WebSocket handshake (no destinations yet). |
+| — | `/ws` | Origin-restricted; STOMP CONNECT needs a bearer token | STOMP WebSocket endpoint (chat destinations since Phase 10, see CHAT.md §4). |
+
+Phase 03 adds the `/api/v1/auth/*` and `/api/v1/users/me*` endpoints, documented in
+[AUTHENTICATION.md](AUTHENTICATION.md) §2, with error codes `INVALID_CREDENTIALS`, `INVALID_TOKEN`,
+`TOKEN_EXPIRED`, `EMAIL_NOT_VERIFIED` and `RATE_LIMITED`.
+
+Phase 04 adds `/api/v1/users/me/profile`, `/api/v1/users/{userId}/profile|avatar`,
+`/api/v1/organizations` and `/api/v1/organizations/{id}/{members,status,leave}`; see
+[ORGANIZATIONS.md](ORGANIZATIONS.md) §4. Non-members of a private organization get **404** (not 403) so
+existence is not revealed; role failures are 403; writes to archived organizations are 422.
+
+Phase 05 adds the invitation endpoints: `POST|GET /api/v1/organizations/{id}/invitations`,
+`POST .../invitations/{invitationId}/resend`, `DELETE .../invitations/{invitationId}`, the public
+`GET /api/v1/invitations/{token}` (safe preview) and the authenticated
+`POST /api/v1/invitations/{token}/accept|decline`; see [INVITATIONS.md](INVITATIONS.md) §8.
+
+Phase 06 adds events: `POST|GET /api/v1/organizations/{id}/events`, `GET|PUT /api/v1/events/{eventId}`,
+`GET /api/v1/events/{eventId}/dashboard`, and the explicit lifecycle actions
+`POST /api/v1/events/{eventId}/publish`, `/registration/open?override=`, `/registration/close` and
+`/cancel` (reason required). There is no generic status endpoint. Invalid transitions are `409`,
+business-rule refusals `422`; see [EVENTS.md](EVENTS.md) §4 and §6.
+
+Phase 07 adds registration: `/api/v1/events/{id}/participants` (join, leave, me, me/onboarding, list,
+summary, add, approve/reject/remove), `/api/v1/events/{id}/join-link` and `GET /api/v1/users/me/events`;
+see [PARTICIPANTS.md](PARTICIPANTS.md) §3.
+
+Phase 08 adds wishlists under `/api/v1/events/{id}/wishlists` and `/api/v1/wishlists/{wishlistId}`;
+see [WISHLISTS.md](WISHLISTS.md) §4.
+
+Phase 09 adds matching under `/api/v1/events/{id}/matching` (`configuration`, `exclusions`, `validate`,
+`execute`, `status`, `me`); see [MATCHING.md](MATCHING.md) §4. The planned `/draw` and `/assignment`
+paths below are superseded by these.
+
+Phase 10 adds chat: `GET /api/v1/events/{id}/chats`, `/api/v1/chats/unread`, `/api/v1/chats/{id}`
+(`messages`, `read`, `block`, `messages/{messageId}/report`) and STOMP destinations `/app/chat.send`,
+`/app/chat.read`, `/user/queue/chat`, `/user/queue/errors`; see [CHAT.md](CHAT.md) §3–4. The `/ws`
+handshake is no longer 401 at HTTP level: authentication happens on STOMP CONNECT.
+
+Phase 11 adds gifts under `/api/v1/events/{id}/gifts` (`mine`, `mine/status`, `incoming`,
+`incoming/received`, `progress`); see [GIFTS.md](GIFTS.md) §2.
+
+Phase 12 adds `/api/v1/notifications` with these endpoints:
+- list (`unreadOnly`, `page`, `size`)
+- `unread-count`
+- `{id}/read`
+- `read-all`
+- GET/PUT `preferences`
+
+It also adds the STOMP destination `/user/queue/notifications`. See [NOTIFICATIONS.md](NOTIFICATIONS.md) §5.
+
+Phase 13 adds the Christmas Wall under `/api/v1/events/{id}/wall`:
+- wall info
+- `posts`, with cursor paging and a filter; JSON or multipart with a photo
+- `posts/{postId}` (edit, delete) and `posts/{postId}/like|pin|archive|image|comments|report`
+- `comments/{commentId}` (delete) and `comments/{commentId}/report`
+- `moderation`
+
+Events gain `wallEnabled` and `allowAnonymousWallPosts`. See [CHRISTMAS_WALL.md](CHRISTMAS_WALL.md) §4.
+
+Phase 14 adds these routes under `/api/v1/events/{id}`:
+- `activities`: settings, organizer trivia questions
+- `games/...`: trivia session and answers, emoji guesses, daily challenge, spin wheel, leaderboards
+- `cards/...`: settings, recipients, send, received, sent, read, remove
+
+See [GAMES_AND_CARDS.md](GAMES_AND_CARDS.md) §3.
+
+Phase 15 adds these routes under `/api/v1/events/{id}/reveal`:
+- `GET`: the caller's reveal view.
+- `POST /guesses`: make a guess.
+- `PUT /settings`: organizers only.
+- `POST`: organizers reveal now; idempotent.
+
+See [REVEAL.md](REVEAL.md) §3.
+
+Phase 16 adds:
+- `/api/v1/admin/...`: the overview, users, organizations, events, moderation, analytics and audit.
+  These need a platform role.
+- `GET /api/v1/organizations/{id}/analytics`: owners and admins.
+- `POST /api/v1/users/{id}/reports`: report a member of an organization you share.
+- A new error code, `ACCOUNT_SUSPENDED` (403).
+
+See [PLATFORM_ADMIN.md](PLATFORM_ADMIN.md) §6.
 
 Any other path returns `401 UNAUTHENTICATED` (deny by default).
 

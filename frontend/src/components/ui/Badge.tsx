@@ -5,8 +5,8 @@ export type BadgeTone = 'neutral' | 'primary' | 'success' | 'warning' | 'danger'
 
 const tones: Record<BadgeTone, { badge: string; dot: string }> = {
   neutral: { badge: 'bg-surface-muted text-neutral-700 ring-border', dot: 'bg-neutral-400' },
-  primary: { badge: 'bg-secondary-soft text-primary ring-green-200', dot: 'bg-primary' },
-  success: { badge: 'bg-success-soft text-success ring-green-200', dot: 'bg-success' },
+  primary: { badge: 'bg-primary-soft text-primary ring-green-200', dot: 'bg-primary' },
+  success: { badge: 'bg-success-soft text-success ring-[#b9dec6]', dot: 'bg-success' },
   warning: { badge: 'bg-warning-soft text-warning ring-gold-200', dot: 'bg-gold-500' },
   danger: { badge: 'bg-danger-soft text-danger ring-red-200', dot: 'bg-danger' },
   info: { badge: 'bg-info-soft text-info ring-blue-200', dot: 'bg-info' },

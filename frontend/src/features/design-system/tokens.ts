@@ -8,13 +8,13 @@ export interface ColorToken {
 }
 
 export const brandColors: ColorToken[] = [
-  { name: 'primary', className: 'bg-primary', hex: '#14532D', usage: 'Primary actions, active navigation, key headings' },
-  { name: 'secondary', className: 'bg-secondary', hex: '#166534', usage: 'Secondary emphasis, icons, success' },
-  { name: 'accent', className: 'bg-accent', hex: '#B91C1C', usage: 'Festive CTAs, destructive actions, danger' },
+  { name: 'primary', className: 'bg-primary', hex: '#8A1220', usage: 'Primary actions, active navigation, key headings' },
+  { name: 'secondary', className: 'bg-secondary', hex: '#166534', usage: 'Holly green: secondary emphasis, icons, success' },
+  { name: 'accent', className: 'bg-accent', hex: '#166534', usage: 'Holly-green highlights' },
   { name: 'gold', className: 'bg-gold', hex: '#D4AF37', usage: 'Decoration, highlights, glow — not for text' },
-  { name: 'background', className: 'bg-background', hex: '#F8FAF5', usage: 'Page background' },
+  { name: 'background', className: 'bg-background', hex: '#FBF7F2', usage: 'Page background' },
   { name: 'surface', className: 'bg-surface', hex: '#FFFFFF', usage: 'Cards, dialogs, inputs' },
-  { name: 'ink', className: 'bg-ink', hex: '#17251D', usage: 'Primary text' },
+  { name: 'ink', className: 'bg-ink', hex: '#1F1714', usage: 'Primary text' },
   { name: 'ink-muted', className: 'bg-ink-muted', hex: '#647067', usage: 'Secondary text, helper text' },
 ]
 

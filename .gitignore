@@ -15,6 +15,13 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 
+# --- Local uploads (wall photos) ---
+/data/
+/backend/data/
+
 # --- Logs ---
 *.log
 logs/
+
+# --- Backups (scripts/backup.sh) ---
+/backups/

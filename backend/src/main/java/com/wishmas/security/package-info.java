@@ -1,4 +1,5 @@
 /**
- * Spring Security filter chain, CORS, security error responses. The auth phase adds token filters, the authenticated-principal model and method-level authorization helpers here.
+ * Spring Security filter chain, JWT encoder/decoder, CORS, security error responses, the current-user
+ * helper and the {@code @RequiresVerifiedEmail} guard for protected participation endpoints.
  */
 package com.wishmas.security;

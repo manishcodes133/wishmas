@@ -4,3 +4,24 @@ wishmas:
   environment: test
   cors:
     allowed-origins: http://localhost:5173
+  auth:
+    # Test-only key (never used outside the test profile).
+    jwt-secret: dGVzdC1vbmx5LWp3dC1zaWduaW5nLWtleS1ub3QtYS1zZWNyZXQtMDEyMzQ1Njc4OQ==
+    frontend-base-url: http://localhost:5173
+    mail-async: false
+    refresh-reuse-grace: 5s
+    rate-limit:
+      # Per-IP buckets are shared by every MockMvc request, so keep them out of the way; the
+      # per-account limits are what the rate-limit tests exercise.
+      login-per-ip: 100000
+      sensitive-per-ip: 100000
+  events:
+    # Tests drive the schedule explicitly (EventScheduler.runOnce) so timing never makes them flaky.
+    scheduler-enabled: false
+  notifications:
+    # E-mail and reminder workers are driven explicitly in tests.
+    jobs-enabled: false
+  cards:
+    delivery-enabled: false
+  reveal:
+    scheduler-enabled: false

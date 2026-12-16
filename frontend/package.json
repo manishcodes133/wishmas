@@ -8,12 +8,12 @@
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b",
     "lint": "oxlint",
-    "test": "vitest run",
-    "test:watch": "vitest",
+    "test": "vitest run --pool=threads",
+    "test:watch": "vitest --pool=threads",
     "preview": "vite preview"
   },
   "dependencies": {
-    "@fontsource-variable/bricolage-grotesque": "^5.3.1",
+    "@fontsource-variable/fraunces": "^5.3.2",
     "@fontsource-variable/instrument-sans": "^5.3.1",
     "@hookform/resolvers": "^7.0.14",
     "@tanstack/react-query": "^5.108.7",

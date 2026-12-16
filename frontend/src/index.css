@@ -1,4 +1,5 @@
-@import '@fontsource-variable/bricolage-grotesque/standard.css';
+@import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource-variable/fraunces/full-italic.css';
 @import '@fontsource-variable/instrument-sans/wdth.css';
 @import 'tailwindcss';
 
@@ -16,17 +17,17 @@
   --color-white: #ffffff;
   --color-black: #000000;
 
-  --color-green-50: #f0f7f2;
-  --color-green-100: #dcefe2;
-  --color-green-200: #b9dec6;
-  --color-green-300: #86c49f;
-  --color-green-400: #4fa372;
-  --color-green-500: #2b8551;
-  --color-green-600: #1d6b3f;
-  --color-green-700: #166534; /* Secondary Green */
-  --color-green-800: #14532d; /* Primary Christmas Green */
-  --color-green-900: #0f3d22;
-  --color-green-950: #0a2817;
+  --color-green-50: #fdf2f2;
+  --color-green-100: #fbe0e0;
+  --color-green-200: #f6c0c1;
+  --color-green-300: #ee8f92;
+  --color-green-400: #e0555a;
+  --color-green-500: #cc2a31;
+  --color-green-600: #b4161f;
+  --color-green-700: #9b111e; 
+  --color-green-800: #8a1220; /* Primary Christmas Red */
+  --color-green-900: #6b0f1a;
+  --color-green-950: #450a11;
 
   --color-red-50: #fef2f2;
   --color-red-100: #fee2e2;
@@ -51,16 +52,16 @@
   --color-blue-700: #1d4ed8;
 
   --color-neutral-0: #ffffff;
-  --color-neutral-50: #f8faf5; /* Background */
-  --color-neutral-100: #eef2ec;
-  --color-neutral-200: #dfe5dc;
-  --color-neutral-300: #c6cfc4;
-  --color-neutral-400: #9aa59c;
-  --color-neutral-500: #647067; /* Secondary Text */
-  --color-neutral-600: #4d5850;
-  --color-neutral-700: #36423a;
-  --color-neutral-800: #243028;
-  --color-neutral-900: #17251d; /* Primary Text */
+  --color-neutral-50: #fbf7f2; /* Background */
+  --color-neutral-100: #f4ede6;
+  --color-neutral-200: #e8ddd2;
+  --color-neutral-300: #d4c6b8;
+  --color-neutral-400: #a99c8f;
+  --color-neutral-500: #6f625a; /* Secondary Text */
+  --color-neutral-600: #564b44;
+  --color-neutral-700: #3f3631;
+  --color-neutral-800: #2b2420;
+  --color-neutral-900: #1f1714; /* Primary Text */
 
   /* ---------- Colour: semantic ---------- */
   --color-background: var(--color-neutral-50);
@@ -81,19 +82,19 @@
   --color-primary-soft: var(--color-green-50);
   --color-primary-ink: var(--color-neutral-0);
 
-  --color-secondary: var(--color-green-700);
-  --color-secondary-soft: var(--color-green-100);
+  --color-secondary: #166534; /* holly green */
+  --color-secondary-soft: #dcefe2;
 
-  --color-accent: var(--color-red-700);
-  --color-accent-hover: var(--color-red-800);
-  --color-accent-soft: var(--color-red-50);
+  --color-accent: #166534; /* holly green */
+  --color-accent-hover: #14532d;
+  --color-accent-soft: #f0f7f2;
 
   --color-gold: var(--color-gold-400);
   --color-gold-ink: var(--color-gold-700);
   --color-gold-soft: var(--color-gold-50);
 
-  --color-success: var(--color-green-700);
-  --color-success-soft: var(--color-green-50);
+  --color-success: #166534;
+  --color-success-soft: #f0f7f2;
   --color-warning: var(--color-gold-700);
   --color-warning-soft: var(--color-gold-50);
   --color-danger: var(--color-red-700);
@@ -104,25 +105,25 @@
   --color-focus: var(--color-green-600);
 
   /* ---------- Typography ---------- */
-  /* Instrument Sans for UI and reading; Bricolage Grotesque (optical sizes) for headings only. */
+  /* Instrument Sans for UI and reading; Fraunces for display headings only. */
   --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Bricolage Grotesque Variable', 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
 
   --text-*: initial;
   --text-display: clamp(2.75rem, 1.6rem + 4.4vw, 4.75rem);
-  --text-display--line-height: 0.98;
-  --text-display--letter-spacing: -0.035em;
-  --text-display--font-weight: 650;
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.025em;
+  --text-display--font-weight: 560;
 
   --text-title: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
   --text-title--line-height: 1.15;
-  --text-title--letter-spacing: -0.02em;
-  --text-title--font-weight: 650;
+  --text-title--letter-spacing: -0.015em;
+  --text-title--font-weight: 560;
 
   --text-heading: 1.5rem;
   --text-heading--line-height: 1.25;
   --text-heading--letter-spacing: -0.015em;
-  --text-heading--font-weight: 600;
+  --text-heading--font-weight: 580;
 
   --text-subheading: 1.125rem;
   --text-subheading--line-height: 1.4;
@@ -161,6 +162,79 @@
   --ease-festive: cubic-bezier(0.22, 1, 0.36, 1);
 
   --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+  --animate-twinkle: twinkle 3.2s ease-in-out infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-sheen: sheen 5s ease-in-out infinite;
+  --animate-lid-open: lid-open 0.9s var(--ease-festive) forwards;
+  --animate-reveal-rise: reveal-rise 0.7s var(--ease-festive) both;
+  --animate-sparkle-burst: sparkle-burst 1.1s ease-out forwards;
+
+  @keyframes twinkle {
+    0%,
+    100% {
+      opacity: 0.45;
+      transform: scale(0.85);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.1);
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0) rotate(var(--float-rot, 0deg));
+    }
+    50% {
+      transform: translateY(-10px) rotate(calc(var(--float-rot, 0deg) + 2deg));
+    }
+  }
+  @keyframes sheen {
+    0%,
+    60% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -100% 0;
+    }
+  }
+
+  /* Reveal (Phase 15): the gift lid lifts, sparkles burst, the giver card rises. */
+  @keyframes lid-open {
+    0% {
+      transform: translateY(0) rotate(0deg);
+    }
+    35% {
+      transform: translateY(-6px) rotate(-4deg);
+    }
+    100% {
+      transform: translateY(-70px) rotate(-18deg);
+      opacity: 0;
+    }
+  }
+  @keyframes reveal-rise {
+    0% {
+      opacity: 0;
+      transform: translateY(16px) scale(0.96);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+  @keyframes sparkle-burst {
+    0% {
+      opacity: 0;
+      transform: translate(0, 0) scale(0.4);
+    }
+    30% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(var(--burst-x, 0), var(--burst-y, -60px)) scale(1);
+    }
+  }
 
   @keyframes shimmer {
     0% {
@@ -170,6 +244,60 @@
       background-position: 200% 0;
     }
   }
+}
+
+
+/* ---------- Night mode ----------
+ * Only semantic tokens (and the few raw scales read directly) are redefined; every component uses
+ * the semantic names, so the whole UI follows. Toggled by the `dark` class on <html> (ThemeProvider). */
+html.dark {
+  color-scheme: dark;
+  --color-neutral-0: #1a1214;
+  --color-neutral-50: #120b0d;
+  --color-neutral-100: #241719;
+  --color-neutral-200: #38262a;
+  --color-neutral-300: #4f3a3e;
+  --color-neutral-400: #8c7478;
+  --color-neutral-500: #bba9ac;
+  --color-neutral-600: #cfc1c3;
+  --color-neutral-700: #e0d6d7;
+  --color-neutral-800: #ede6e6;
+  --color-neutral-900: #f7f2f2;
+
+  --color-surface-inverse: #0d0708;
+  --color-ink-inverse: #f7f2f2;
+
+  --color-primary: #c92d38;
+  --color-primary-hover: #de434d;
+  --color-primary-soft: #2e1417;
+  --color-primary-ink: #ffffff;
+  --color-secondary: #4fa372;
+  --color-secondary-soft: #15301f;
+
+  --color-accent: #5cba85;
+  --color-accent-hover: #7bcc9f;
+  --color-accent-soft: #11291b;
+
+  --color-gold-ink: #e3c765;
+  --color-gold-soft: #271f0b;
+  --color-success: #5cba85;
+  --color-success-soft: #11291b;
+  --color-warning: #e3c765;
+  --color-warning-soft: #271f0b;
+  --color-danger: #f07175;
+  --color-danger-soft: #2e1417;
+  --color-info: #7fb0ff;
+  --color-info-soft: #101e36;
+  --color-focus: #ee8f92;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.3);
+  --shadow-raised: 0 8px 20px -4px rgb(0 0 0 / 0.5), 0 2px 6px -2px rgb(0 0 0 / 0.4);
+  --shadow-overlay: 0 24px 48px -12px rgb(0 0 0 / 0.7), 0 8px 16px -8px rgb(0 0 0 / 0.5);
+}
+
+html.dark ::selection {
+  background: rgb(212 175 55 / 0.35);
+  color: #fff;
 }
 
 /* Small sentence-case label for grouping (nav groups, metadata). Use sparingly — never as
@@ -237,6 +365,88 @@
     background: rgb(10 40 23 / 0.45);
     backdrop-filter: blur(2px);
   }
+}
+
+
+/* Classic paper grain + warm vignette behind everything. Pure CSS, no image request. */
+@layer base {
+  body {
+    background-image:
+      radial-gradient(60rem 30rem at 85% -5%, rgb(212 175 55 / 0.10), transparent 60%),
+      radial-gradient(50rem 28rem at -5% 8%, rgb(185 28 28 / 0.05), transparent 60%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .08 0 0 0 0 .16 0 0 0 0 .1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-attachment: fixed;
+  }
+  html.dark body {
+    background-image:
+      radial-gradient(60rem 30rem at 85% -5%, rgb(212 175 55 / 0.07), transparent 60%),
+      radial-gradient(50rem 28rem at -5% 8%, rgb(63 155 104 / 0.09), transparent 60%);
+  }
+  h1,
+  h2 {
+    font-variation-settings: 'SOFT' 50, 'WONK' 0;
+  }
+}
+
+/* Gold gradient text for one emphasised word per heading. */
+@utility text-gold-gradient {
+  background-image: linear-gradient(100deg, #b8952a 0%, #f1dc8f 35%, #d4af37 55%, #957722 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: sheen 6s ease-in-out infinite;
+}
+
+/* Sweeping light across a button on hover (classic "foil" shine). */
+@utility shine {
+  position: relative;
+  overflow: hidden;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.35) 50%, transparent 65%);
+    transform: translateX(-120%);
+    transition: transform 0.7s var(--ease-festive);
+    pointer-events: none;
+  }
+  &:hover::after {
+    transform: translateX(120%);
+  }
+}
+
+/* Cards that glow under the pointer (position set by <Spotlight>). */
+@utility spotlight {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(18rem circle at var(--mx, 50%) var(--my, 50%), rgb(212 175 55 / 0.16), transparent 65%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+    z-index: -1;
+  }
+  &:hover::before {
+    opacity: 1;
+  }
+}
+
+/* Day/night switch: the new theme is revealed as a circle growing from the toggle. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 2;
 }
 
 @media (prefers-reduced-motion: reduce) {

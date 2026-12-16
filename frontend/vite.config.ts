@@ -18,6 +18,9 @@ export default defineConfig(({ mode }) => {
     server: {
       port: 5173,
       strictPort: true,
+      // Host names allowed to reach the dev server besides localhost, e.g. a Cloudflare quick tunnel
+      // for real-device testing. Comma-separated; a leading dot allows subdomains.
+      allowedHosts: (env.DEV_ALLOWED_HOSTS || '.trycloudflare.com').split(',').map((h) => h.trim()).filter(Boolean),
       // Same-origin proxy in development: the browser talks only to :5173, so no CORS
       // round-trips are needed locally. Production uses VITE_API_BASE_URL or a reverse proxy.
       proxy: {
@@ -42,6 +45,8 @@ export default defineConfig(({ mode }) => {
     },
     test: {
       environment: 'jsdom',
+      // Pinned: the default pool failed to run setup files on Node 26 ("failed to find the current suite").
+      pool: 'threads',
       setupFiles: ['./src/test/setup.ts'],
       css: false,
     },

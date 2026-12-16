@@ -11,6 +11,17 @@ spring:
   threads:
     virtual:
       enabled: true
+  lifecycle:
+    # Graceful shutdown: in-flight requests and scheduled jobs get this long to finish.
+    timeout-per-shutdown-phase: 20s
+
+  # No request or job holds a transaction or a statement open indefinitely. Jobs claim work in
+  # short transactions (lease pattern) and send mail outside them, so these limits are safe.
+  transaction:
+    default-timeout: ${DB_TRANSACTION_TIMEOUT:30s}
+  jdbc:
+    template:
+      query-timeout: ${DB_QUERY_TIMEOUT:15s}
 
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5433/wishmas}
@@ -32,6 +43,8 @@ spring:
         jdbc:
           time_zone: UTC
           batch_size: 50
+        # Milliseconds; same limit as JDBC queries above.
+        "[jakarta.persistence.query.timeout]": 15000
         order_inserts: true
         order_updates: true
 
@@ -48,6 +61,7 @@ spring:
       port: ${REDIS_PORT:6380}
       password: ${REDIS_PASSWORD:}
       timeout: 2s
+      connect-timeout: 2s
 
   mail:
     host: ${MAIL_HOST:localhost}
@@ -66,6 +80,12 @@ spring:
 
   jackson:
     default-property-inclusion: non_null
+
+  servlet:
+    multipart:
+      # Profile pictures (2 MB) and wall photos (5 MB); each service enforces its own limit again.
+      max-file-size: 5MB
+      max-request-size: 6MB
 
   mvc:
     problemdetails:
@@ -114,6 +134,54 @@ wishmas:
   environment: ${WISHMAS_ENVIRONMENT:local}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+  auth:
+    # REQUIRED, no default: Base64 of >= 32 random bytes (openssl rand -base64 48).
+    jwt-secret: ${JWT_SECRET}
+    frontend-base-url: ${FRONTEND_BASE_URL:http://localhost:5173}
+    mail-from: ${MAIL_FROM:no-reply@wishmas.local}
+    cookie-secure: ${AUTH_COOKIE_SECURE:false}
+  invitations:
+    ttl: ${INVITATION_TTL:7d}
+    resend-cooldown: ${INVITATION_RESEND_COOLDOWN:60s}
+    max-recipients-per-request: ${INVITATION_MAX_RECIPIENTS:20}
+  events:
+    # Server-side lifecycle schedule (opens/closes registration on time). Safe with several instances.
+    scheduler-enabled: ${EVENT_SCHEDULER_ENABLED:true}
+    scheduler-interval: ${EVENT_SCHEDULER_INTERVAL:60s}
+  chat:
+    # Per user, enforced through the Redis rate limiter.
+    messages-per-minute: ${CHAT_MESSAGES_PER_MINUTE:20}
+    reports-per-hour: ${CHAT_REPORTS_PER_HOUR:10}
+  notifications:
+    # Outbox e-mail worker and reminder engine (PostgreSQL-backed, safe with several instances).
+    jobs-enabled: ${NOTIFICATION_JOBS_ENABLED:true}
+    email-interval: ${NOTIFICATION_EMAIL_INTERVAL:15s}
+    reminder-interval: ${NOTIFICATION_REMINDER_INTERVAL:60s}
+    email-batch-size: ${NOTIFICATION_EMAIL_BATCH_SIZE:20}
+    max-attempts: ${NOTIFICATION_MAX_ATTEMPTS:5}
+  wall:
+    # Christmas Wall limits per user (Redis rate limiter) and the report count that hides an item for review.
+    posts-per-hour: ${WALL_POSTS_PER_HOUR:10}
+    comments-per-hour: ${WALL_COMMENTS_PER_HOUR:60}
+    reports-per-hour: ${WALL_REPORTS_PER_HOUR:10}
+    auto-hide-reports: ${WALL_AUTO_HIDE_REPORTS:3}
+  cards:
+    # Greeting cards: per-user daily limit and the scheduled-delivery job (safe with several instances).
+    per-day: ${CARDS_PER_DAY:20}
+    delivery-enabled: ${CARDS_DELIVERY_ENABLED:true}
+    delivery-interval: ${CARDS_DELIVERY_INTERVAL:60s}
+  reveal:
+    # Scheduled reveals, guessing close and post-reveal archiving (safe with several instances).
+    scheduler-enabled: ${REVEAL_SCHEDULER_ENABLED:true}
+    scheduler-interval: ${REVEAL_SCHEDULER_INTERVAL:60s}
+  retention:
+    # Read in-app and finished e-mail-only notifications older than this are deleted daily; 0 disables.
+    notification-days: ${NOTIFICATION_RETENTION_DAYS:180}
+  storage:
+    # Private upload storage (wall photos). "local" keeps files in a directory outside any public path;
+    # use a persistent volume in production, or an object-store implementation of ObjectStorage.
+    type: ${STORAGE_TYPE:local}
+    local-dir: ${STORAGE_LOCAL_DIR:data/uploads}
 
 logging:
   pattern:

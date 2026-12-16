@@ -68,7 +68,7 @@ export function Avatar({ name, src, size = 'md', anonymous, status, className }:
         <span
           className={cn(
             'absolute bottom-0 right-0 block size-2.5 rounded-full ring-2 ring-surface',
-            status === 'online' ? 'bg-green-500' : 'bg-neutral-300',
+            status === 'online' ? 'bg-success' : 'bg-neutral-300',
           )}
         >
           <span className="sr-only">{status}</span>

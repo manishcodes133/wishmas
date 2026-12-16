@@ -10,12 +10,12 @@ const base =
   'active:scale-[0.98] disabled:pointer-events-none disabled:opacity-55 aria-disabled:pointer-events-none aria-disabled:opacity-55'
 
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-primary text-primary-ink hover:bg-primary-hover',
-  secondary: 'bg-secondary-soft text-primary hover:bg-green-200',
+  primary: 'bg-primary text-primary-ink hover:bg-primary-hover hover:shadow-raised shine',
+  secondary: 'bg-secondary-soft text-primary hover:bg-secondary-soft/60',
   outline: 'border border-border-strong bg-surface text-ink hover:border-primary hover:bg-primary-soft',
   ghost: 'text-ink hover:bg-surface-muted',
-  danger: 'bg-accent text-white hover:bg-accent-hover',
-  festive: 'bg-accent text-white ring-1 ring-gold-300 ring-offset-2 ring-offset-transparent hover:bg-accent-hover',
+  danger: 'bg-accent text-white hover:bg-accent-hover shine',
+  festive: 'bg-accent text-white ring-1 ring-gold-300 ring-offset-2 ring-offset-transparent hover:bg-accent-hover shine',
 }
 
 // Every size is at least 40px tall; md/lg meet the 44px touch target on coarse pointers.

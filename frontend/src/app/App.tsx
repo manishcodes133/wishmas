@@ -4,6 +4,8 @@ import { lazy, Suspense, useState } from 'react'
 import { RouterProvider } from 'react-router'
 import { ErrorBoundary } from '@/components/feedback/ErrorBoundary'
 import { ToastProvider } from '@/components/feedback/Toast'
+import { ThemeProvider } from '@/components/theme/ThemeProvider'
+import { AuthProvider } from '@/features/auth/AuthProvider'
 import { createAppRouter } from '@/routes/router'
 import { createQueryClient } from './queryClient'
 
@@ -21,9 +23,13 @@ export function App() {
       {/* reducedMotion="user": every Framer Motion animation honours prefers-reduced-motion. */}
       <MotionConfig reducedMotion="user">
         <QueryClientProvider client={queryClient}>
-          <ToastProvider>
-            <RouterProvider router={router} />
-          </ToastProvider>
+          <ThemeProvider>
+            <ToastProvider>
+              <AuthProvider>
+                <RouterProvider router={router} />
+              </AuthProvider>
+            </ToastProvider>
+          </ThemeProvider>
           <Suspense fallback={null}>
             <ReactQueryDevtools initialIsOpen={false} />
           </Suspense>

@@ -2,6 +2,7 @@ package com.wishmas.common.exception;
 
 import com.wishmas.common.api.ApiError;
 import com.wishmas.common.api.ApiError.FieldViolation;
+import com.wishmas.common.web.LogSafe;
 import com.wishmas.common.web.RequestCorrelationFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
@@ -11,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
@@ -37,6 +39,25 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    @ExceptionHandler(RateLimitExceededException.class)
+    ResponseEntity<ApiError> handleRateLimited(RateLimitExceededException ex, HttpServletRequest request) {
+        log.debug("Rate limit exceeded on {}", LogSafe.path(request.getRequestURI()));
+        ApiError body = ApiError.of(
+                ex.code(), ex.getMessage(), request.getRequestURI(), MDC.get(RequestCorrelationFilter.MDC_KEY));
+        return ResponseEntity.status(ex.code().status())
+                .header(HttpHeaders.RETRY_AFTER, String.valueOf(ex.retryAfterSeconds()))
+                .body(body);
+    }
+
+    @ExceptionHandler(FieldValidationException.class)
+    ResponseEntity<ApiError> handleFieldValidation(FieldValidationException ex, HttpServletRequest request) {
+        return respond(
+                ErrorCode.VALIDATION_FAILED,
+                "Request validation failed",
+                request,
+                ex.violations());
+    }
 
     @ExceptionHandler(ApiException.class)
     ResponseEntity<ApiError> handleApi(ApiException ex, HttpServletRequest request) {
@@ -133,13 +154,13 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     ResponseEntity<ApiError> handleDataIntegrity(DataIntegrityViolationException ex, HttpServletRequest request) {
         // Constraint names/SQL are logged, never returned.
-        log.warn("Data integrity violation on {}: {}", request.getRequestURI(), ex.getMostSpecificCause().getMessage());
+        log.warn("Data integrity violation on {}: {}", LogSafe.path(request.getRequestURI()), ex.getMostSpecificCause().getMessage());
         return respond(ErrorCode.CONFLICT, "The request conflicts with existing data", request, null);
     }
 
     @ExceptionHandler(Exception.class)
     ResponseEntity<ApiError> handleUnexpected(Exception ex, HttpServletRequest request) {
-        log.error("Unhandled exception on {} {}", request.getMethod(), request.getRequestURI(), ex);
+        log.error("Unhandled exception on {} {}", request.getMethod(), LogSafe.path(request.getRequestURI()), ex);
         return respond(ErrorCode.INTERNAL_ERROR, "An unexpected error occurred", request, null);
     }
 

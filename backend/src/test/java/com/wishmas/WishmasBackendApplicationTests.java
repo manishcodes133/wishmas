@@ -86,8 +86,9 @@ class WishmasBackendApplicationTests {
     }
 
     @Test
-    void websocketHandshakeRequiresAuthentication() throws Exception {
-        mvc.perform(get("/ws")).andExpect(status().isUnauthorized());
+    void websocketHandshakeIsAuthenticatedOnStompConnectNotHttp() throws Exception {
+        // The handshake carries no credential; a plain (non-upgrade) GET is rejected by the WebSocket handler.
+        mvc.perform(get("/ws")).andExpect(status().isBadRequest());
     }
 
     @Test

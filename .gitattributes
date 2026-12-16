@@ -1,0 +1,6 @@
+# Scripts and container configuration run on Linux: always LF.
+*.sh text eol=lf
+Caddyfile text eol=lf
+Dockerfile text eol=lf
+*.yml text eol=lf
+mvnw text eol=lf

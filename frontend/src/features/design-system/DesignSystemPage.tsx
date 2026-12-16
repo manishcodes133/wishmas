@@ -594,12 +594,6 @@ export function DesignSystemPage() {
             <ButtonLink to="/app" variant="outline">
               Participant layout
             </ButtonLink>
-            <ButtonLink to="/organizer" variant="outline">
-              Organizer layout
-            </ButtonLink>
-            <ButtonLink to="/organizer/events/preview" variant="outline">
-              Event management
-            </ButtonLink>
             <ButtonLink to="/admin/analytics" variant="outline">
               Admin analytics
             </ButtonLink>

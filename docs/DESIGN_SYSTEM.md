@@ -5,9 +5,13 @@ real component). Source of truth for tokens: `frontend/src/index.css` (`@theme`)
 
 ## 1. Principles
 
-- **Polished SaaS first, festive second.** Festivity is an accent: one gift-reveal moment, a gold
-  glow on highlighted cards, static ornaments, a red-gold-green ribbon. No novelty fonts, no
-  continuous animation, no clip-art.
+- **Polished SaaS first, festive second.** Festivity is an accent, spent in a few places: the
+  landing-page gift tag, one gift-reveal moment, a red-gold-green ribbon, one dark ornament band.
+  No novelty fonts, no continuous animation, no clip-art.
+- **Avoid template tells.** No decorative eyebrow above every heading, no single accented word in
+  headlines, no arrows in buttons, no fade-up on every section, no hover lift on every card.
+  Cards are border-only by default; shadow is for things that float (menus, dialogs, toasts).
+  Copy is plain and sentence case. Numbers are used only for real sequences.
 - **Semantic tokens only.** Tailwind's default colour palette and font-size scale are reset to
   `initial`, so `text-stone-500` or `text-sm` generate no CSS. Use `bg-primary`, `text-ink-muted`,
   `text-body-sm`, … Raw scales (`green-*`, `red-*`, `gold-*`, `neutral-*`) exist for the rare
@@ -51,12 +55,16 @@ only, it can be added later by redefining the semantic variables under a `.dark`
 
 ## 3. Typography
 
-Font: **Inter Variable**, self-hosted via `@fontsource-variable/inter` (no third-party requests).
+Fonts, both self-hosted (no third-party requests):
+- **Fraunces Variable** (`font-display`, `@fontsource-variable/fraunces`) for `h1`, `h2`,
+  `text-display`, `text-title`, `text-heading`, applied by a base rule.
+- **Instrument Sans Variable** (`font-sans`, `@fontsource-variable/instrument-sans`, width axis) for
+  everything else: UI, body, forms, `h3` and below.
 
 | Utility | Role | Size / weight / line-height | Element |
 |---|---|---|---|
-| `text-display` | Display | clamp(40–64 px) / 700 / 1.05 | Hero headline |
-| `text-title` | Page heading | clamp(28–36 px) / 700 / 1.15 | `h1` on app pages (PageHeader) |
+| `text-display` | Display | clamp(44–76 px) / 650 / 0.98 / −0.035em | Hero headline |
+| `text-title` | Page heading | clamp(28–36 px) / 650 / 1.15 | `h1` on app pages (PageHeader) |
 | `text-heading` | Section heading | 24 px / 600 / 1.25 | `h2` |
 | `text-subheading` | Subheading | 18 px / 600 / 1.4 | `h3`, card and dialog titles |
 | `text-body-lg` | Lead | 18 px / 400 / 1.65 | Intros |
@@ -65,7 +73,7 @@ Font: **Inter Variable**, self-hosted via `@fontsource-variable/inter` (no third
 | `text-label` | Label | 14 px / 500 / 1.25 | Form labels, nav, buttons |
 | `text-helper` | Helper | 13 px / 400 / 1.4 | Hints, validation messages |
 | `text-caption` | Caption | 12 px / 500 / 1.35 | Metadata, badges |
-| `eyebrow` | Eyebrow | 12 px / 600 / uppercase / 0.12em | Above headings |
+| `eyebrow` | Group label | 13 px / 600 / sentence case | Nav groups, menu groups, footer columns. Not decoration above headings |
 
 Inputs use 16 px text below `sm` to prevent iOS zoom-on-focus.
 
@@ -76,7 +84,7 @@ All in `frontend/src/components/`. Import directly (no barrel files).
 | Component | File | Variants / key props |
 |---|---|---|
 | `Button`, `ButtonLink` | `ui/Button.tsx` (+ `buttonStyles`) | `variant`: primary, secondary, outline, ghost, danger, festive · `size`: sm, md, lg, icon, icon-sm · `isLoading`, `leftIcon`, `rightIcon`, `fullWidth` |
-| `Card`, `CardHeader`, `CardFooter` | `ui/Card.tsx` | `variant`: default, muted, outline, festive, inverse · `interactive` (hover lift) · `padding` |
+| `Card`, `CardHeader`, `CardFooter` | `ui/Card.tsx` | `variant`: default, muted, outline, festive, inverse · `interactive` (border + shadow on hover, no movement) · `padding` |
 | `Badge` | `ui/Badge.tsx` | `tone`: neutral, primary, success, warning, danger, info, gold · `dot` · `size` |
 | `Avatar`, `AvatarGroup` | `ui/Avatar.tsx` | `size` xs–xl · `src` with initials fallback · `status` · **`anonymous`** (Secret Santa: never shows name/photo) |
 | `Table` + `TableHead/Body/Row/HeaderCell/Cell` | `ui/Table.tsx` | Horizontally scrolling wrapper, `caption` (+`hideCaption`) |
@@ -104,10 +112,17 @@ All in `frontend/src/components/`. Import directly (no barrel files).
 | `ErrorBoundary` | `feedback/ErrorBoundary.tsx` | App-level render-error fallback |
 | `PageHeader`, `Section` | `layout/PageHeader.tsx` | Title (+document title), eyebrow, breadcrumbs, actions, `level` h1/h2 |
 | `AnimatedOutlet` | `layout/AnimatedOutlet.tsx` | Route enter transition |
-| `FadeIn` | `motion/FadeIn.tsx` | Scroll-reveal once; `as` div/li/section |
+| `FadeIn` | `motion/FadeIn.tsx` | Scroll-reveal once; `as` div/li/section. Not used on the landing page; use sparingly |
 | `GiftReveal` | `festive/GiftReveal.tsx` | One-shot lid lift + sparkle burst |
 | `FestiveBackdrop`, `RibbonDivider` | `festive/Ornaments.tsx` | Static decorative SVG |
 | `Logo`, `LogoMark` | `brand/Logo.tsx` | |
+| `ThemeProvider`, `ThemeToggle`, `useTheme` | `theme/*` | Day / night mode. `dark` class on `<html>`, choice stored as `light`/`dark` in localStorage (`wishmas-theme`), OS setting followed until chosen, no-flash script in `index.html`, circular View-Transition reveal |
+| `Snowfall` | `festive/Snowfall.tsx` | Canvas snow that parts around the pointer; off for reduced motion, paused off-screen |
+| `LightString` | `festive/LightString.tsx` | Twinkling fairy-light swag |
+| `Spotlight` | `motion/Spotlight.tsx` | Pointer-following glow + optional 3D tilt for cards |
+| `ScrollProgress`, `WordReveal` | `motion/*` | Header progress bar · word-by-word headline reveal |
+| `PasswordField` | `forms/PasswordField.tsx` | `TextField` with a show/hide toggle; use for every password input |
+| `Alert` | `feedback/Alert.tsx` | Inline `tone` info/success/warning/danger message with optional title; form-level errors |
 
 ### Usage rules
 - One `primary` button per view; `festive` only for celebratory CTAs; `danger` + `ConfirmDialog`
@@ -124,18 +139,18 @@ All in `frontend/src/components/`. Import directly (no barrel files).
 |---|---|---|
 | `PublicLayout` | `/`, `/design-system`, `/login`, `/signup`, `/join` | Sticky header (solid on scroll), section anchors, drawer menu < `md`, dark footer |
 | `ParticipantLayout` | `/app/*` | `AppShell` + **bottom tab bar** < `lg` (Home, My events, Wishlist, Messages, Gifts) |
-| `OrganizerLayout` | `/organizer/*` | `AppShell` + organization switcher slot + Organization / Events nav groups |
-| `EventManagementLayout` | `/organizer/events/:eventId/*` | Nested in organizer: header + scrollable section nav (Overview, Participants, Wishlists, Matching, Announcements, Christmas Wall, Games, Reveal, Settings) |
 | `AdminLayout` | `/admin/*` | `AppShell` with Platform / Trust & safety nav; analytics page pattern = period tabs + KPI row + chart panels |
 
 `AppShell` (`layouts/AppShell.tsx`): fixed 16 rem sidebar ≥ `lg`; drawer below; sticky 64 px
 header with notifications link (unread badge prop) and profile menu (`user` prop, signed-out
 state today); skip link; `main` uses `container-page`.
 
-Navigation is **data-driven** (`layouts/navigation.ts`). The router generates a
-`ModulePlaceholderPage` for every nav destination not yet implemented, so no link 404s; adding a
-real route for a path removes its placeholder (`implemented` list in `routes/router.tsx`).
-Route guards by role arrive with authentication.
+Navigation is **data-driven** (`layouts/navigation.ts`); every entry has a real page. Organizing
+happens inside an organization (`/app/organizations/:id/...`, tabs from `OrganizationFrame`) and an
+event (`/app/events/:id/...`, tabs from `EventFrame`, organizer tabs by permission). Wishlist,
+Messages and Gifts in the participant nav open that section of the person's event, or let them
+choose one (`EventShortcutPage`). The early `/organizer` area was retired in Phase 17; its old links
+redirect. Route guards: `RequireAuth` (signed in) and `RequireAuth roles` (platform staff).
 
 ## 6. Responsive breakpoints
 
@@ -155,11 +170,11 @@ respected by the bottom nav, dialog footers and toasts.
 
 | Pattern | Where | Spec |
 |---|---|---|
-| Page transition | `AnimatedOutlet` | fade + 8 px rise, 250 ms, enter-only |
-| Scroll reveal | `FadeIn` | once per element, 500 ms |
+| Page transition | `AnimatedOutlet` | opacity only, 180 ms, enter-only |
+| Hero gift tag | `features/landing/GiftTagDraw.tsx` | spring swing-in on load; user-triggered name cycle (~1.5 s, slowing) ending on the result; instant under reduced motion |
 | Dialog / drawer | `Dialog`, `Drawer` | 180–250 ms fade + rise / slide |
 | Menu, tooltip, toast | | 120–200 ms |
-| Card hover | `Card interactive` | 2 px lift + shadow, CSS |
+| Card hover | `Card interactive` | border + shadow change, CSS |
 | Button press | `Button` | `scale(0.98)`, CSS |
 | Tabs indicator | `Tabs` | spring shared-layout |
 | Gift reveal | `GiftReveal` | lid lift 350 ms + one 800 ms sparkle burst |
@@ -174,3 +189,15 @@ shimmer).
 2. Keep helpers that are not components in a separate module (Fast Refresh rule).
 3. Provide keyboard support and ARIA per the WAI-ARIA pattern; respect `pointer-coarse` touch sizes.
 4. Add it to `/design-system` and to the table above; add a test under the component's folder.
+
+
+## 9. Night mode and the classic look (Phase 03 UI pass)
+
+- Headings use **Fraunces** (variable serif), body stays Instrument Sans. One emphasised word per
+  hero heading may use `text-gold-gradient`.
+- Night mode redefines only tokens in `html.dark` (`index.css`); components keep using semantic names,
+  so never hard-code `white`/`black`/hex in components. Fixed-colour surfaces that must stay dark in
+  both themes (the gift tag) use the raw `green-800` scale.
+- Utilities: `shine` (foil sweep on buttons), `spotlight` (pointer glow), `text-gold-gradient`.
+- All animation respects `prefers-reduced-motion` (CSS and Framer Motion `reducedMotion="user"`; the
+  snowfall does not run).

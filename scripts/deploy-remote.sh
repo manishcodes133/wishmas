@@ -36,6 +36,11 @@ echo "    web:     $WEB_IMAGE"
 echo "==> Pulling images"
 "${COMPOSE[@]}" pull backend web
 
+# Also tag them with the compose defaults, so manual commands on the server (which don't set
+# BACKEND_IMAGE / WEB_IMAGE) keep using the deployed release instead of a missing :latest image.
+docker tag "$BACKEND_IMAGE" wishmas-backend:latest
+docker tag "$WEB_IMAGE" wishmas-web:latest
+
 # Back up before migrations run. Skipped on the very first deploy (nothing to back up) and when the
 # backend is down (backup.sh reads uploads through it), so a fix for a broken release can still ship.
 running="$("${COMPOSE[@]}" ps --services --status running 2>/dev/null || true)"

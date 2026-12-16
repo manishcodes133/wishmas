@@ -87,7 +87,7 @@ Then sign out and in again. Further staff roles can be granted in the admin area
 ## 6. Upgrades
 
 1. Back up first: `./scripts/backup.sh`.
-2. `git pull`, and read the release notes for new environment variables.
+2. `git pull`, and read the release notes for new environment variables. (With automatic deployment, section 10, these steps run on every push to `master`.)
 3. Rebuild and restart:
    `docker compose -f infrastructure/compose.prod.yml --env-file infrastructure/.env.production up -d --build`
 4. Pending migrations run at backend start, in order. A failed migration stops the start and leaves
@@ -135,3 +135,100 @@ Scheduled jobs and rate limits are already safe across instances: jobs use datab
 
 **Not yet done:** building the images, starting this stack, issuing a certificate, or sending
 production mail. Those require the server. Use [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
+
+## 10. Automatic deployment (GitHub Actions -> EC2)
+
+Every push (or merged pull request) to `master` deploys itself:
+
+```
+push to master -> CI workflow (build gate) -> Deploy workflow:
+   build: backend + web images -> ghcr.io/<owner>/wishmas-{backend,web}:<commit-sha>
+   deploy: SSH to EC2 -> copy infrastructure/ + scripts/ -> backup -> pull -> up --wait -> health check
+```
+
+The server never builds anything and never needs the source code: it only holds the compose file,
+the Caddyfile, the ops scripts and `infrastructure/.env.production`, which GitHub never sees.
+Files: [.github/workflows/deploy.yml](../.github/workflows/deploy.yml),
+[scripts/deploy-remote.sh](../scripts/deploy-remote.sh), [scripts/ec2-bootstrap.sh](../scripts/ec2-bootstrap.sh).
+
+### One-time setup
+
+**1. EC2 instance.** Ubuntu 24.04 (or Amazon Linux 2023), at least `t3.medium` (2 vCPU, 4 GB).
+Attach an Elastic IP so the address survives restarts and point your domain's `A` record at it.
+Security group: inbound 80 and 443 from anywhere, 22 from your IP **and** from GitHub Actions (see
+"SSH access" below).
+
+**2. Prepare the server** (as the default user, `ubuntu` on Ubuntu, `ec2-user` on Amazon Linux):
+
+```bash
+# copy scripts/ec2-bootstrap.sh to the server, then:
+bash ec2-bootstrap.sh          # installs Docker + Compose, creates /opt/wishmas
+exit                           # log in again so the docker group applies
+```
+
+Then create the production environment file:
+
+```bash
+mkdir -p /opt/wishmas/infrastructure && cd /opt/wishmas/infrastructure
+nano .env.production           # paste infrastructure/production.env.example and fill in every value
+chmod 600 .env.production
+```
+
+**3. Deploy key.** On your own machine, create a key used only by GitHub Actions:
+
+```bash
+ssh-keygen -t ed25519 -N "" -C "github-deploy" -f wishmas_deploy
+ssh-copy-id -i wishmas_deploy.pub ubuntu@<server>     # or append the .pub to ~/.ssh/authorized_keys
+ssh-keyscan -H <server>                               # output = EC2_SSH_KNOWN_HOSTS below
+```
+
+**4. GitHub settings** (repository -> Settings -> Environments -> New environment `production`):
+
+| Kind | Name | Value |
+|---|---|---|
+| Secret | `EC2_HOST` | Elastic IP or DNS name of the server |
+| Secret | `EC2_USER` | `ubuntu` (default) or `ec2-user` |
+| Secret | `EC2_SSH_KEY` | Full contents of the private key file `wishmas_deploy` |
+| Secret | `EC2_SSH_KNOWN_HOSTS` | Output of `ssh-keyscan -H <server>` (recommended; pins the host key) |
+| Variable | `DEPLOY_PATH` | Optional, default `/opt/wishmas` |
+| Variable | `PUBLIC_URL` | Optional, e.g. `https://wishmas.example.com` (shown as the deployment link) |
+
+Delete the local private key once it is stored in GitHub.
+
+**5. Push to `master`.** Watch it under the repository's **Actions** tab. The first run creates the
+database; then follow sections 4 and 5 above (verify, first admin).
+
+### SSH access from GitHub
+
+GitHub-hosted runners have changing IPs. Pick one:
+- Simplest: allow port 22 from `0.0.0.0/0` but only with key authentication (the default on EC2 AMIs:
+  `PasswordAuthentication no`). The deploy key is the only way in for automation.
+- Stricter: a self-hosted runner inside the VPC, or a workflow step that adds the runner's IP to the
+  security group with the AWS CLI and removes it afterwards (needs AWS credentials in GitHub).
+
+### Images and registry
+
+Images go to GitHub Container Registry under your account. The workflow logs the server in with the
+job's short-lived token for each pull, then logs out, so the packages can stay private.
+The images are built for `linux/amd64`. For a Graviton instance (`t4g`, `m7g`), change both
+`platforms:` lines in `deploy.yml` to `linux/arm64`.
+
+### Rollback
+
+Actions tab -> **Deploy** -> **Run workflow**, and enter the commit SHA of the last good release.
+Or on the server:
+
+```bash
+cd /opt/wishmas
+BACKEND_IMAGE=ghcr.io/<owner>/wishmas-backend:<sha> WEB_IMAGE=ghcr.io/<owner>/wishmas-web:<sha> \
+  bash scripts/deploy-remote.sh < /dev/null
+```
+
+A rollback does not undo database migrations. If a migration was the problem, restore the backup the
+deployment took right before it (`/opt/wishmas/backups/`, see [BACKUP_AND_RESTORE.md](BACKUP_AND_RESTORE.md)).
+Backups older than 14 days are pruned on each deploy (`BACKUP_KEEP_DAYS`); copy them off the server.
+
+### Optional approval gate
+
+To require a click before production deploys, add yourself as a **required reviewer** on the
+`production` environment. Deploys then wait in the Actions tab until approved.

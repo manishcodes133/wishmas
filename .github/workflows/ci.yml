@@ -1,6 +1,7 @@
 # Build gate for every push and pull request: compiles, lints, type-checks and packages everything,
-# then builds both Docker images. It does not deploy and does not push images: deployment stays a
-# manual, approved step (docs/PRODUCTION_DEPLOYMENT.md). Test suites run separately (scripts/verify.sh).
+# then builds both Docker images. It does not deploy or push images itself: when it passes on master,
+# deploy.yml builds, pushes and deploys to the EC2 server (docs/PRODUCTION_DEPLOYMENT.md, section 10).
+# Test suites run separately (scripts/verify.sh).
 name: CI
 
 on:

@@ -1,0 +1,160 @@
+# Continuous deployment to the EC2 server.
+#
+# Runs automatically after the CI workflow succeeds on a push to master, or by hand from the Actions tab
+# (optionally with an older commit SHA to roll back to). Flow:
+#   1. Build the backend and web images and push them to GitHub Container Registry (ghcr.io),
+#      tagged with the commit SHA.
+#   2. SSH to the server, copy infrastructure/ and scripts/ to DEPLOY_PATH, back up the database,
+#      pull the new images and restart the stack (scripts/deploy-remote.sh).
+# Application secrets stay in DEPLOY_PATH/infrastructure/.env.production on the server; GitHub never sees them.
+# One-time setup: docs/PRODUCTION_DEPLOYMENT.md, section "Automatic deployment (GitHub Actions -> EC2)".
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "Commit SHA to deploy (leave empty for the latest master). Its images must already exist in GHCR to skip the build."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  packages: write
+
+# Never run two deployments at once, and never cancel one half-way.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # workflow_run fires on every CI completion: only continue for a successful push to master.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      sha: ${{ steps.meta.outputs.sha }}
+      backend_image: ${{ steps.meta.outputs.backend_image }}
+      web_image: ${{ steps.meta.outputs.web_image }}
+    steps:
+      - name: Resolve commit and image names
+        id: meta
+        run: |
+          set -euo pipefail
+          sha="${{ inputs.sha || github.event.workflow_run.head_sha || github.sha }}"
+          owner="$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "backend_image=ghcr.io/$owner/wishmas-backend:$sha" >> "$GITHUB_OUTPUT"
+          echo "web_image=ghcr.io/$owner/wishmas-web:$sha" >> "$GITHUB_OUTPUT"
+          echo "backend_repo=ghcr.io/$owner/wishmas-backend" >> "$GITHUB_OUTPUT"
+          echo "web_repo=ghcr.io/$owner/wishmas-web" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.meta.outputs.sha }}
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Images are built for linux/amd64 (t3/t2/m5... instances). For a Graviton (t4g/m7g) server,
+      # change both platforms to linux/arm64.
+      - name: Build and push backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: backend
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.backend_image }}
+            ${{ steps.meta.outputs.backend_repo }}:latest
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,scope=backend,mode=max
+
+      - name: Build and push web image
+        uses: docker/build-push-action@v6
+        with:
+          context: frontend
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.web_image }}
+            ${{ steps.meta.outputs.web_repo }}:latest
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,scope=web,mode=max
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Holds the EC2_* secrets. Add required reviewers to this environment in GitHub if you ever want
+    # a manual approval gate before production.
+    environment:
+      name: production
+      url: ${{ vars.PUBLIC_URL }}
+    env:
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/opt/wishmas' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.build.outputs.sha }}
+
+      - name: Configure SSH
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          EC2_SSH_KNOWN_HOSTS: ${{ secrets.EC2_SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          [ -n "$EC2_HOST" ] && [ -n "$EC2_SSH_KEY" ] || { echo "::error::Set the EC2_HOST and EC2_SSH_KEY secrets on the production environment"; exit 1; }
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          if [ -n "$EC2_SSH_KNOWN_HOSTS" ]; then
+            printf '%s\n' "$EC2_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          else
+            echo "::warning::EC2_SSH_KNOWN_HOSTS is not set; trusting the host key on first sight. Set it to pin the server's key."
+            ssh-keyscan -H "$EC2_HOST" > ~/.ssh/known_hosts 2>/dev/null
+          fi
+          chmod 600 ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<EOF
+          Host ec2
+            HostName $EC2_HOST
+            User ${{ secrets.EC2_USER || 'ubuntu' }}
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+            ServerAliveInterval 30
+          EOF
+
+      - name: Upload deployment files
+        run: |
+          set -euo pipefail
+          ssh ec2 "mkdir -p '$DEPLOY_PATH'"
+          # Only the stack definition and ops scripts; .env.production on the server is never overwritten.
+          tar -czf - --exclude='.env*' infrastructure scripts | ssh ec2 "tar -xzf - -C '$DEPLOY_PATH'"
+
+      - name: Deploy
+        env:
+          BACKEND_IMAGE: ${{ needs.build.outputs.backend_image }}
+          WEB_IMAGE: ${{ needs.build.outputs.web_image }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          # The short-lived token goes over stdin, never on a command line.
+          printf '%s' "$GHCR_TOKEN" | ssh ec2 \
+            "cd '$DEPLOY_PATH' && GHCR_USER='${{ github.actor }}' BACKEND_IMAGE='$BACKEND_IMAGE' WEB_IMAGE='$WEB_IMAGE' bash scripts/deploy-remote.sh"
+
+      - name: Clean up SSH key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key

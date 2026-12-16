@@ -36,7 +36,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run build
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: frontend-dist
           path: frontend/dist
@@ -78,7 +78,7 @@ jobs:
           in_src=$(ls src/main/resources/db/migration/V*__*.sql | wc -l)
           [ "$in_jar" -eq "$in_src" ] || { echo "Jar has $in_jar migrations, source has $in_src"; exit 1; }
           echo "$in_jar migrations packaged"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: backend-jar
           path: backend/target/*.jar

@@ -119,7 +119,13 @@ jobs:
           set -euo pipefail
           [ -n "$EC2_HOST" ] && [ -n "$EC2_SSH_KEY" ] || { echo "::error::Set the EC2_HOST and EC2_SSH_KEY secrets on the production environment"; exit 1; }
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
-          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          # Strip Windows line endings (keys copied from a Windows editor) and check the key is readable.
+          printf '%s\n' "$EC2_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          if grep -q 'PuTTY-User-Key-File' ~/.ssh/deploy_key; then
+            echo "::error::EC2_SSH_KEY is a PuTTY .ppk key. Paste the original .pem file (or export it from PuTTYgen: Conversions -> Export OpenSSH key)."; exit 1
+          fi
+          ssh-keygen -y -P '' -f ~/.ssh/deploy_key > /dev/null || {
+            echo "::error::EC2_SSH_KEY is not a valid, passphrase-free OpenSSH/PEM private key. Paste the whole .pem file including the BEGIN and END lines."; exit 1; }
           if [ -n "$EC2_SSH_KNOWN_HOSTS" ]; then
             printf '%s\n' "$EC2_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           else

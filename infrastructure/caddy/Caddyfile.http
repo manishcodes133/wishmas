@@ -1,0 +1,54 @@
+# Wishmas edge, PLAIN HTTP variant: no certificate, no HTTPS redirect. Use only until a domain with HTTPS
+# is available: passwords and session cookies travel unencrypted.
+# Selected with CADDYFILE=Caddyfile.http (plus PUBLIC_SCHEME=http and AUTH_COOKIE_SECURE=false) in
+# .env.production. Answers on port 80 for any host name or the bare IP address.
+# Access logging is deliberately off: invitation and join URLs carry secret tokens.
+
+{
+	auto_https off
+}
+
+:80 {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		Cross-Origin-Opener-Policy "same-origin"
+		-Server
+	}
+
+	# REST API and STOMP over WebSocket (upgrades are proxied automatically).
+	@backend path /api/* /ws
+	handle @backend {
+		request_body {
+			max_size 8MB
+		}
+		reverse_proxy backend:8081
+	}
+
+	# Public liveness summary for the admin System page and uptime monitors (no details).
+	handle /actuator/health {
+		reverse_proxy backend:8082
+	}
+
+	# Everything else the backend has (metrics, Swagger, other actuator endpoints) stays private.
+	@private path /actuator/* /swagger-ui* /v3/api-docs*
+	handle @private {
+		respond 404
+	}
+
+	# The single-page app.
+	handle {
+		root * /srv
+		header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; font-src 'self'; connect-src 'self' ws://{host}; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		header X-Frame-Options "DENY"
+		@hashed path /assets/*
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		@unhashed not path /assets/*
+		header @unhashed Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}

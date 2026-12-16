@@ -20,7 +20,8 @@ services:
       WISHMAS_DOMAIN: ${WISHMAS_DOMAIN:?Set WISHMAS_DOMAIN}
       ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL}
     volumes:
-      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # Caddyfile = HTTPS (default). Caddyfile.http = plain HTTP on port 80 (see production.env.example).
+      - ./caddy/${CADDYFILE:-Caddyfile}:/etc/caddy/Caddyfile:ro
       - caddy-data:/data        # TLS certificates and ACME account: keep and back up
       - caddy-config:/config
     depends_on:
@@ -46,9 +47,9 @@ services:
       REDIS_PORT: "6379"
       REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
-      FRONTEND_BASE_URL: https://${WISHMAS_DOMAIN}
-      CORS_ALLOWED_ORIGINS: https://${WISHMAS_DOMAIN}
-      AUTH_COOKIE_SECURE: "true"
+      FRONTEND_BASE_URL: ${PUBLIC_SCHEME:-https}://${WISHMAS_DOMAIN}
+      CORS_ALLOWED_ORIGINS: ${PUBLIC_SCHEME:-https}://${WISHMAS_DOMAIN}
+      AUTH_COOKIE_SECURE: "${AUTH_COOKIE_SECURE:-true}"
       MAIL_HOST: ${MAIL_HOST:?Set MAIL_HOST}
       MAIL_PORT: ${MAIL_PORT:-587}
       MAIL_USERNAME: ${MAIL_USERNAME:?Set MAIL_USERNAME}

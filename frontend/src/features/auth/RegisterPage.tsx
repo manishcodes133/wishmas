@@ -11,6 +11,7 @@ import { ApiClientError } from '@/services/apiClient'
 import * as authApi from './api'
 import { useAuth } from './authContext'
 import { AuthPageFrame } from './AuthPageFrame'
+import { GoogleSignInButton } from './GoogleSignInButton'
 import { describeAuthError } from './errors'
 import { safeNextPath } from './safeNext'
 import { PASSWORD_MIN_LENGTH, registerSchema, type RegisterValues } from './schemas'
@@ -83,6 +84,7 @@ export function RegisterPage() {
         </>
       }
     >
+      <GoogleSignInButton />
       <form noValidate onSubmit={form.handleSubmit((values) => register.mutate(values))} className="flex flex-col gap-5">
         {formLevelError && (
           <Alert tone="danger" title="We couldn’t create your account">

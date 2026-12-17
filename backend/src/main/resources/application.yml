@@ -140,6 +140,9 @@ wishmas:
     frontend-base-url: ${FRONTEND_BASE_URL:http://localhost:5173}
     mail-from: ${MAIL_FROM:no-reply@wishmas.local}
     cookie-secure: ${AUTH_COOKIE_SECURE:false}
+    google:
+      # OAuth client ID from Google Cloud Console. Empty = "Sign in with Google" is off (button hidden).
+      client-id: ${GOOGLE_CLIENT_ID:}
   invitations:
     ttl: ${INVITATION_TTL:7d}
     resend-cooldown: ${INVITATION_RESEND_COOLDOWN:60s}

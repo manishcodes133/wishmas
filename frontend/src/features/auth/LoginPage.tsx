@@ -9,6 +9,7 @@ import { ApiClientError } from '@/services/apiClient'
 import { useAuth } from './authContext'
 import { AuthPageFrame } from './AuthPageFrame'
 import { describeAuthError } from './errors'
+import { GoogleSignInButton } from './GoogleSignInButton'
 import { safeNextPath } from './safeNext'
 import { loginSchema, type LoginValues } from './schemas'
 
@@ -43,6 +44,7 @@ export function LoginPage() {
         </>
       }
     >
+      <GoogleSignInButton />
       <form noValidate onSubmit={form.handleSubmit((values) => login.mutate(values))} className="flex flex-col gap-5">
         {expired && !login.isError && (
           <Alert tone="warning" title="Your session has ended">

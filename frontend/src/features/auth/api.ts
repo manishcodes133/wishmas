@@ -21,6 +21,18 @@ export async function login(email: string, password: string): Promise<AuthSessio
   return data
 }
 
+/** Exchanges a Google ID token for a Wishmas session (creates a verified account on first use). */
+export async function loginWithGoogle(credential: string): Promise<AuthSession> {
+  const { data } = await apiClient.post<AuthSession>('/api/v1/auth/google', { credential })
+  return data
+}
+
+/** Public sign-in options. `googleClientId` is null when Sign in with Google is turned off. */
+export async function fetchAuthConfig(): Promise<{ googleClientId: string | null }> {
+  const { data } = await apiClient.get<{ googleClientId?: string | null }>('/api/v1/system/auth-config')
+  return { googleClientId: typeof data?.googleClientId === 'string' && data.googleClientId ? data.googleClientId : null }
+}
+
 export async function logout(): Promise<void> {
   await apiClient.post('/api/v1/auth/logout')
 }

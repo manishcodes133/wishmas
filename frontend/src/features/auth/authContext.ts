@@ -10,6 +10,8 @@ export interface AuthContextValue {
   /** Why the user is signed out, so the login page can explain it. */
   signedOutReason: 'expired' | null
   signIn: (email: string, password: string) => Promise<UserProfile>
+  /** Signs in with the ID token Google Identity Services returned. */
+  signInWithGoogle: (credential: string) => Promise<UserProfile>
   signOut: () => Promise<void>
   /** Replace the cached profile after an edit (the server's response is the source of truth). */
   updateUser: (user: UserProfile) => void

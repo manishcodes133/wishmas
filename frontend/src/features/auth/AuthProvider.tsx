@@ -54,6 +54,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return session.user
   }, [])
 
+  const signInWithGoogle = useCallback(async (credential: string) => {
+    const session = await authApi.loginWithGoogle(credential)
+    setAccessToken(session.accessToken)
+    setState({ status: 'authenticated', user: session.user, signedOutReason: null })
+    return session.user
+  }, [])
+
   const signOut = useCallback(async () => {
     try {
       await authApi.logout() // revokes the refresh session server-side and clears the cookie
@@ -69,6 +76,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setState((current) => (current.status === 'authenticated' ? { ...current, user } : current))
   }, [])
 
-  const value = useMemo<AuthContextValue>(() => ({ ...state, signIn, signOut, updateUser }), [state, signIn, signOut, updateUser])
+  const value = useMemo<AuthContextValue>(() => ({ ...state, signIn, signInWithGoogle, signOut, updateUser }), [state, signIn, signInWithGoogle, signOut, updateUser])
   return <AuthContext value={value}>{children}</AuthContext>
 }

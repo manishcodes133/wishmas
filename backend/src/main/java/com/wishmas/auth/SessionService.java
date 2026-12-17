@@ -55,6 +55,20 @@ public class SessionService {
         return result(refreshTokens.startSession(user));
     }
 
+    /**
+     * Starts a session for an account already authenticated another way (Sign in with Google).
+     * Applies the same account-status rules as {@link #login}.
+     */
+    public SessionResult startSession(User user) {
+        if (user.getStatus() == UserStatus.SUSPENDED) {
+            throw new ApiException(ErrorCode.ACCOUNT_SUSPENDED, "This account is suspended. Contact Wishmas support.");
+        }
+        if (!user.isActive()) {
+            throw new ApiException(ErrorCode.INVALID_CREDENTIALS, "This account cannot sign in");
+        }
+        return result(refreshTokens.startSession(user));
+    }
+
     public SessionResult refresh(String rawRefreshToken) {
         return result(refreshTokens.rotate(rawRefreshToken));
     }

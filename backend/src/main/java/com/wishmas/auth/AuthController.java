@@ -41,6 +41,8 @@ public class AuthController {
     private final AuthRateLimits rateLimits;
     private final CookieRequestGuard cookieGuard;
     private final RefreshCookies cookies;
+    private final GoogleIdTokenVerifier googleVerifier;
+    private final GoogleSignInService googleSignIn;
 
     AuthController(
             RegistrationService registration,
@@ -49,7 +51,9 @@ public class AuthController {
             PasswordService passwords,
             AuthRateLimits rateLimits,
             CookieRequestGuard cookieGuard,
-            RefreshCookies cookies) {
+            RefreshCookies cookies,
+            GoogleIdTokenVerifier googleVerifier,
+            GoogleSignInService googleSignIn) {
         this.registration = registration;
         this.verification = verification;
         this.sessions = sessions;
@@ -57,6 +61,8 @@ public class AuthController {
         this.rateLimits = rateLimits;
         this.cookieGuard = cookieGuard;
         this.cookies = cookies;
+        this.googleVerifier = googleVerifier;
+        this.googleSignIn = googleSignIn;
     }
 
     @PostMapping("/register")
@@ -91,6 +97,17 @@ public class AuthController {
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request, HttpServletRequest http) {
         rateLimits.login(EmailAddresses.normalize(request.email()), http.getRemoteAddr());
         return withSession(sessions.login(request));
+    }
+
+    @PostMapping("/google")
+    @Operation(
+            summary = "Sign in (or sign up) with a Google ID token",
+            description = "Verifies the Google credential, creates a verified account on first use, and starts a session "
+                    + "exactly like /login. Returns 404 when Sign in with Google is not configured.")
+    public ResponseEntity<AuthResponse> google(@Valid @RequestBody GoogleLoginRequest request, HttpServletRequest http) {
+        rateLimits.googleLogin(http.getRemoteAddr());
+        GoogleIdTokenVerifier.GoogleIdentity identity = googleVerifier.verify(request.credential());
+        return withSession(googleSignIn.signIn(identity));
     }
 
     @PostMapping("/refresh")

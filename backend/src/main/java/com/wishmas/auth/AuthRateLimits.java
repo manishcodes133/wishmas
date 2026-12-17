@@ -22,6 +22,11 @@ class AuthRateLimits {
         limiter.hit("login:ip", ip, limits.loginPerIp(), limits.loginWindow());
     }
 
+    /** Sign in with Google: the address is only known after verification, so limit per IP. */
+    void googleLogin(String ip) {
+        limiter.hit("google-login:ip", ip, limits.loginPerIp(), limits.loginWindow());
+    }
+
     /** Register, resend-verification and forgot-password each get their own budget per address and IP. */
     void sensitive(String action, String normalizedEmail, String ip) {
         limiter.hit(action + ":email", normalizedEmail, limits.sensitivePerEmail(), limits.sensitiveWindow());

@@ -25,6 +25,7 @@ These are the variables an operator sets. Compose turns them into the backend's 
 | `JWT_SECRET` | yes | Base64 of at least 32 random bytes (`openssl rand -base64 48`). Signs access tokens. |
 | `MAIL_HOST`, `MAIL_PORT` (587), `MAIL_USERNAME`, `MAIL_PASSWORD` | yes | SMTP submission. STARTTLS is required in production. |
 | `MAIL_FROM` | yes | Sender address. It must be allowed by your provider (SPF/DKIM). |
+| `GOOGLE_CLIENT_ID` | no (empty) | OAuth **Web application** client ID from Google Cloud Console for "Sign in with Google". Empty hides the button. Authorized JavaScript origins must include `https://<domain>`. |
 | `DB_POOL_MAX_SIZE` | no (10) | Connection pool size per backend instance. |
 | `NOTIFICATION_RETENTION_DAYS` | no (180) | Age after which read notifications are deleted. `0` turns retention off. |
 | `BACKEND_IMAGE`, `WEB_IMAGE` | no | Pre-built image tags to use instead of building on the server. |
